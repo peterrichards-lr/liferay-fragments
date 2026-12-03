@@ -79,6 +79,7 @@ generated-test-pages.json
 /scripts/node
 /e2e-tests/test-results/
 /e2e-tests/playwright-report/
+/e2e-tests/diagnostics/
 
 # LDM project sandbox directories (created by 'ldm run <project>')
 /aica/

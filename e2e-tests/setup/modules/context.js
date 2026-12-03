@@ -21,6 +21,7 @@ class SetupContext {
     this.realisedVersion = '';
     this.useStringForNumbers = true;
     this.companyGroupId = 0;
+    this.companyId = 0;
 
     this.dbFragmentKeyToERC = {};
     this.fragmentKeyToDir = {};

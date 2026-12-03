@@ -3,6 +3,25 @@ const path = require('path');
 const { globSync } = require('glob');
 const { resolveCollectionFolder } = require('./collection-path');
 
+// The Guest site's groupId, or 0 when it cannot be resolved. Its groupKey is
+// the literal "Guest" on every instance.
+async function resolveGuestGroupId(ctx, apiContext) {
+  if (!ctx.companyId) return 0;
+  try {
+    const resp = await apiContext.post(
+      `/api/jsonws/group/get-group?p_auth=${ctx.pAuthToken}`,
+      { form: { companyId: ctx.companyId, groupKey: 'Guest' } }
+    );
+    if (resp.ok()) {
+      const group = await resp.json();
+      return Number(group && group.groupId) || 0;
+    }
+  } catch (e) {
+    console.warn(`  -> Could not resolve the Guest site: ${e.message}`);
+  }
+  return 0;
+}
+
 async function provisionSite(ctx, apiContext) {
   // 1. Reset and Create Dedicated E2E Site
   console.log(`Checking if E2E site ${ctx.siteERC} already exists...`);
@@ -94,6 +113,7 @@ async function provisionSite(ctx, apiContext) {
     'Verifying fragment deployment via JSON WS (per docs E2E exception)...'
   );
   let registeredKeys = [];
+  let deployFailed = false;
   try {
     // Issue #138 / #140: Use the company group ID extracted from Liferay.ThemeDisplay
     // during login. This is the definitive groupId where Global auto-deployed fragment
@@ -134,45 +154,44 @@ async function provisionSite(ctx, apiContext) {
       );
     }
 
+    // Collections can land in three groups: the company (Global) group, where
+    // ZIPs without a groupKey go; the Guest site, where create-fragment-zips.sh
+    // scopes collections that carry `resources`; and the test site. Query all
+    // three and count each, so a run shows where anything landed (LPD-91054
+    // dropped Global deploys while Guest deploys still worked).
+    const guestGroupId = await resolveGuestGroupId(ctx, apiContext);
+    const deployGroups = [
+      { label: 'company (Global)', id: ctx.companyGroupId },
+      { label: 'Guest site', id: guestGroupId },
+      { label: 'test site', id: ctx.siteId },
+    ].filter((g, i, all) => g.id && all.findIndex((o) => o.id === g.id) === i);
+    console.log(
+      `  -> [DEPLOY WAIT] Checking groups: ${deployGroups
+        .map((g) => `${g.label} ${g.id}`)
+        .join(', ')}`
+    );
+
     let collections = [];
+    let lastBreakdown = '';
     for (let attempt = 0; attempt < DEPLOY_MAX_ATTEMPTS; attempt++) {
-      // Query the Global site first; fall back to Guest site if empty
-      let collectionsResp = await apiContext.post(
-        `/api/jsonws/fragment.fragmentcollection/get-fragment-collections?p_auth=${ctx.pAuthToken}`,
-        {
-          form: {
-            groupId: querySiteId,
-            start: -1,
-            end: -1,
-          },
-        }
-      );
-
-      if (collectionsResp.ok()) {
-        collections = await collectionsResp.json();
-      }
-
-      // If the company group returned nothing, also try the test site as a secondary check
-      if (collections.length === 0 && querySiteId !== ctx.siteId) {
-        const fallbackResp = await apiContext.post(
+      collections = [];
+      const counts = [];
+      for (const group of deployGroups) {
+        const resp = await apiContext.post(
           `/api/jsonws/fragment.fragmentcollection/get-fragment-collections?p_auth=${ctx.pAuthToken}`,
-          {
-            form: {
-              groupId: ctx.siteId,
-              start: -1,
-              end: -1,
-            },
-          }
+          { form: { groupId: group.id, start: -1, end: -1 } }
         );
-        if (fallbackResp.ok()) {
-          const fallbackCollections = await fallbackResp.json();
-          if (fallbackCollections.length > 0) {
-            collections = fallbackCollections;
-            console.log(
-              `  -> [DEPLOY WAIT] Found ${collections.length} collections on test site (ID: ${ctx.siteId}) instead of company group.`
-            );
-          }
+        const found = resp.ok() ? await resp.json() : [];
+        const list = Array.isArray(found) ? found : [];
+        counts.push(`${group.label}=${list.length}`);
+        for (const c of list) {
+          collections.push({ ...c, groupId: c.groupId || group.id });
         }
+      }
+      const breakdown = counts.join(', ');
+      if (breakdown !== lastBreakdown) {
+        console.log(`  -> [DEPLOY WAIT] Collections by group: ${breakdown}`);
+        lastBreakdown = breakdown;
       }
 
       if (collections.length >= DEPLOY_MIN_COLLECTIONS) {
@@ -196,11 +215,15 @@ async function provisionSite(ctx, apiContext) {
     }
 
     if (collections.length === 0) {
+      // Every fragment test would fail with "Fragment ... was not found on the
+      // page", taking about 20 minutes to say nothing useful. Stop here; the
+      // runner still captures the deploy listing and container log.
+      deployFailed = true;
       console.error(
-        `  -> [DEPLOY WAIT] Timed out with ZERO collections deployed. ` +
-          `Fragment auto-deploy has almost certainly failed — every fragment test ` +
-          `will fail to find its fragment. Check the Liferay container logs and ` +
-          `the deploy directory before trusting these results.`
+        `  -> [DEPLOY WAIT] Timed out with ZERO collections deployed in any of: ` +
+          `${deployGroups.map((g) => g.label).join(', ')}. Fragment auto-deploy ` +
+          `has failed. Aborting the run; see e2e-tests/diagnostics/ for the ` +
+          `deploy folder listing and the Liferay log.`
       );
     } else if (collections.length < DEPLOY_MIN_COLLECTIONS) {
       console.warn(
@@ -218,7 +241,7 @@ async function provisionSite(ctx, apiContext) {
             `/api/jsonws/fragment.fragmententry/get-fragment-entries?p_auth=${ctx.pAuthToken}`,
             {
               form: {
-                groupId: querySiteId,
+                groupId: collection.groupId || querySiteId,
                 fragmentCollectionId: collection.fragmentCollectionId,
                 status: -1,
                 start: -1,
@@ -329,6 +352,12 @@ async function provisionSite(ctx, apiContext) {
     }
   } catch (e) {
     console.error('  -> Error calling JSON WS for fragment verification:', e);
+  }
+
+  if (deployFailed) {
+    throw new Error(
+      'Fragment auto-deploy failed: no fragment collections were registered.'
+    );
   }
 
   // 4. Cache local fragment keys to directories mapping
