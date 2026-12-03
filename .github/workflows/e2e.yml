@@ -1,12 +1,9 @@
-name: E2E Integration Tests
+name: E2E Integration Tests (EC2)
 
-# E2E checks the curated core fragments (core-fragments.json) against new
-# Liferay versions. Best-effort and deprecated fragments are not tested.
-# It runs monthly and on demand only; it no longer runs on release tags, so a
-# release never waits on (or pays for) a remote test node.
+# EC2-based E2E run, kept for manual use while EC2 is retired. The scheduled
+# monthly run now lives in e2e-hosted.yml, which runs Liferay on a
+# GitHub-hosted runner instead. Running this workflow wakes an EC2 node.
 on:
-  schedule:
-    - cron: '0 6 1 * *' # 06:00 UTC on the 1st of each month
   workflow_dispatch:
     inputs:
       scope:
