@@ -33,15 +33,9 @@ Welcome to the documentation for the Liferay Fragments library.
 
 ### content
 
-- [Content Map](./fragments/content/content-map.md)
 - [Service Card](./fragments/content/service-card.md)
 - [Service Icon](./fragments/content/service-icon.md)
 - [Service Link Button](./fragments/content/service-link-button.md)
-
-### dashboard-components
-
-- [Dashboard Container](./fragments/dashboard-components/dashboard-container.md)
-- [Dashboard Filter](./fragments/dashboard-components/dashboard-filter.md)
 
 ### date-display
 
@@ -220,8 +214,14 @@ Welcome to the documentation for the Liferay Fragments library.
 
 - [Alerts Modifier](./fragments/widget-modifiers/alerts-modifier.md)
 
+### Deprecated
+
+Content Map, Data Grid Inline Editing, Interactive Floorplan, Dashboard
+Container and Dashboard Filter are deprecated and no longer maintained. See
+[`deprecated/README.md`](../deprecated/README.md).
+
 <!-- markdownlint-disable MD049 -->
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-09_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

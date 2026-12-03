@@ -26,7 +26,7 @@ try {
 } catch (e) {}
 
 const fragments = globSync('**/main/fragment.json', {
-  ignore: ['node_modules/**', ...ldmIgnores],
+  ignore: ['node_modules/**', 'deprecated/**', ...ldmIgnores],
 });
 
 fragments.forEach((fragFile) => {

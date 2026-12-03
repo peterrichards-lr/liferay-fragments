@@ -25,3 +25,16 @@ jobs:
 
       - name: Run Fragment Audit
         run: npm run lint
+
+      - name: Run Unit Tests
+        run: npm run test:unit
+
+      - name: Syntax-check E2E Scripts
+        # The E2E suite only runs monthly, so catch parse errors in its setup
+        # code here rather than at the next scheduled run.
+        run: git ls-files 'e2e-tests/*.js' | xargs -n1 node --check
+
+      - name: Build Fragment ZIPs
+        # Deprecated fragments (deprecated/) are never built. The E2E suite is
+        # separate (e2e.yml) and is not part of this gate.
+        run: npm run build

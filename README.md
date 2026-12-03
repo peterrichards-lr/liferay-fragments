@@ -25,6 +25,61 @@ common development challenges out-of-the-box:
 
 ---
 
+## 📚 Collections
+
+The library has a curated **core** and a wider set of **best-effort**
+fragments. A collection is **Core** when every fragment in it is core;
+otherwise it is **Best effort**, and the last column names any core fragments
+it contains. The authoritative list of core fragments is
+[`core-fragments.json`](./core-fragments.json).
+
+| Collection                      | Status      | Fragments | Core fragments                                                                                                                                                                                                                                                                                       |
+| :------------------------------ | :---------- | :-------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aura`                          | Best effort | 5         | `aura-final-cta`, `aura-lookbook`, `aura-product-gallery`, `aura-usp-grid`                                                                                                                                                                                                                           |
+| `commerce`                      | Best effort | 2         | `dynamic-badge-overlay`                                                                                                                                                                                                                                                                              |
+| `conditional-content`           | Core        | 1         | All                                                                                                                                                                                                                                                                                                  |
+| `content`                       | Best effort | 3         | `service-card`, `service-icon`                                                                                                                                                                                                                                                                       |
+| `date-display`                  | Best effort | 2         | None                                                                                                                                                                                                                                                                                                 |
+| `finance`                       | Core        | 2         | All                                                                                                                                                                                                                                                                                                  |
+| `form-fragments`                | Best effort | 20        | `autocomplete-(object)`, `autocomplete-(picklist)`, `confirmation-field`, `hidden-relationship`, `listbox-multiselect`, `range`                                                                                                                                                                      |
+| `forms`                         | Best effort | 6         | `refresh-page`                                                                                                                                                                                                                                                                                       |
+| `gemini-generated`              | Best effort | 15        | `activity-heatmap`, `animated-metric-counter`, `dynamic-collection-slider`, `dynamic-object-gallery`, `interactive-event-timeline`, `meta-object-form`, `meta-object-record-view`, `meta-object-table`, `modern-parallax-hero`, `object-linked-chart`, `pricing-comparison-grid`, `radial-kpi-gauge` |
+| `header-components`             | Best effort | 13        | `linear-gradient-container-(custom)`, `login-and-user-menu`, `search-bar`, `upper-header-layout`                                                                                                                                                                                                     |
+| `hero-assets`                   | Core        | 2         | All                                                                                                                                                                                                                                                                                                  |
+| `interactive-media`             | Best effort | 2         | None                                                                                                                                                                                                                                                                                                 |
+| `layout-components`             | Best effort | 3         | `primary-card`, `secondary-card`                                                                                                                                                                                                                                                                     |
+| `master-page-background-colour` | Best effort | 1         | None                                                                                                                                                                                                                                                                                                 |
+| `meter-reading`                 | Core        | 1         | All                                                                                                                                                                                                                                                                                                  |
+| `misc`                          | Best effort | 10        | `custom-tabs`                                                                                                                                                                                                                                                                                        |
+| `modern-intranet`               | Best effort | 7         | None                                                                                                                                                                                                                                                                                                 |
+| `objects`                       | Best effort | 3         | None                                                                                                                                                                                                                                                                                                 |
+| `populated-form-fields`         | Best effort | 5         | `populate-select`, `populated-range`                                                                                                                                                                                                                                                                 |
+| `profile`                       | Best effort | 7         | None                                                                                                                                                                                                                                                                                                 |
+| `pulse`                         | Best effort | 4         | None                                                                                                                                                                                                                                                                                                 |
+| `remote-app-utilities`          | Core        | 1         | All                                                                                                                                                                                                                                                                                                  |
+| `responsive-menus`              | Best effort | 4         | `responsive-side-menu`                                                                                                                                                                                                                                                                               |
+| `tracker`                       | Core        | 2         | All                                                                                                                                                                                                                                                                                                  |
+| `user-account`                  | Best effort | 3         | None                                                                                                                                                                                                                                                                                                 |
+| `widget-modifiers`              | Best effort | 1         | None                                                                                                                                                                                                                                                                                                 |
+
+Deprecated fragments (Content Map, Data Grid Inline Editing, Interactive
+Floorplan, Dashboard Container and Dashboard Filter) live in
+[`deprecated/`](./deprecated/README.md) and are no longer built or maintained.
+
+### Maintenance model
+
+- **Core fragments are tested and kept current.** They are covered by the E2E
+  suite, which checks them against new Liferay versions, and they get fixes and
+  updates.
+- **Best-effort fragments are provided as is.** They are still linted and
+  built, but they are not covered by the E2E suite and may lag behind new
+  Liferay versions.
+- **Issues and pull requests are welcome** for both, including fixes that bring
+  a best-effort fragment up to the core bar (docs, localization, functional
+  validation and a real thumbnail).
+
+---
+
 ## 🛠️ Developer Experience (DX)
 
 This repository includes a suite of tools to ensure high-quality, consistent
@@ -140,4 +195,4 @@ _For more details, see the [Full Documentation](./docs/README.md)._
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-02_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

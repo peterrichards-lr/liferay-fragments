@@ -233,9 +233,10 @@ handle_shared_resources() {
     fi
 }
 
-# 2. Gather all available root items, sorted alphabetically
-ALL_COLLECTIONS=$(find . -type d -maxdepth 1 -exec test -e '{}'/main/collection.json \; -print | sed 's|^\./||' | sort)
-ALL_FRAGMENTS=$(find . -type d -maxdepth 1 -exec test -e '{}'/main/fragment.json \; -print | sed 's|^\./||' | sort)
+# 2. Gather all available root items, sorted alphabetically.
+# deprecated/ holds unmaintained fragments and is never built (see deprecated/README.md).
+ALL_COLLECTIONS=$(find . -type d -maxdepth 1 -not -name deprecated -exec test -e '{}'/main/collection.json \; -print | sed 's|^\./||' | sort)
+ALL_FRAGMENTS=$(find . -type d -maxdepth 1 -not -name deprecated -exec test -e '{}'/main/fragment.json \; -print | sed 's|^\./||' | sort)
 
 # 3. Filter lists based on TARGET_ITEMS if provided
 COLLECTIONS=()
@@ -263,6 +264,10 @@ if [ ${#TARGET_ITEMS[@]} -gt 0 ]; then
             done
         fi
         if [ "$FOUND" = false ] && [[ "$item" != "fragments" && "$item" != "language" && "$item" != "showcase" ]]; then
+            if [ -n "$(find deprecated -maxdepth 3 -type d -name "$item" 2>/dev/null)" ]; then
+                log_warn "Skipping deprecated item: $item (see deprecated/README.md)"
+                continue
+            fi
             log_warn "Target item not found: $item"
         fi
     done

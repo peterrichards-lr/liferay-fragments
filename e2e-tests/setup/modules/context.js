@@ -171,7 +171,12 @@ class SetupContext {
     const files = globSync('**/*object-definition*.json', {
       cwd: this.projectRoot,
       absolute: true,
-      ignore: ['**/node_modules/**', '**/temp*/**', '**/zips/**'],
+      ignore: [
+        '**/node_modules/**',
+        '**/temp*/**',
+        '**/zips/**',
+        '**/deprecated/**',
+      ],
     });
 
     for (const file of files) {

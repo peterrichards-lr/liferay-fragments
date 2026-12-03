@@ -5,36 +5,6 @@ A visual reference for the high-fidelity fragments available in this Liferay DXP
 **Last Tested Against Liferay Version:** `Unknown`
 *(Note: Live snapshots disabled due to pending or failed test suite)*
 
-## Advanced Object Data
-
-Fragments for advanced object data visualization including data grids and interactive floorplans.
-
-### Data Grid Inline Editing
-
-#### Desktop (1920px) <br>🟢 **Passed**
-<img src="./images/live/advanced-object-data-data-grid-inline-editing-desktop.png" width="100%" alt="Desktop">
-
-| Tablet (768px) | Mobile (375px) |
-| :---: | :---: |
-| <img src="./images/live/advanced-object-data-data-grid-inline-editing-tablet.png" width="350" alt="Tablet"><br>🟢 **Passed** | <img src="./images/live/advanced-object-data-data-grid-inline-editing-mobile.png" width="175" alt="Mobile"><br>🟢 **Passed** |
-
-[Detailed Documentation](./fragments/advanced-object-data/data-grid-inline-editing.md)
-
---- 
-
-### Interactive Floorplan
-
-#### Desktop (1920px) <br>🟢 **Passed**
-<img src="./images/live/advanced-object-data-interactive-floorplan-desktop.png" width="100%" alt="Desktop">
-
-| Tablet (768px) | Mobile (375px) |
-| :---: | :---: |
-| <img src="./images/live/advanced-object-data-interactive-floorplan-tablet.png" width="350" alt="Tablet"><br>🟢 **Passed** | <img src="./images/live/advanced-object-data-interactive-floorplan-mobile.png" width="175" alt="Mobile"><br>🟢 **Passed** |
-
-[Detailed Documentation](./fragments/advanced-object-data/interactive-floorplan.md)
-
---- 
-
 ## Aura Design System
 
 A lifestyle-focused design system with a scoped container architecture, high-fidelity design tokens, and modern product showcase components.
@@ -127,22 +97,6 @@ A lifestyle-focused design system with a scoped container architecture, high-fid
 
 ## Content
 
-### Content Map
-
-#### Original Design
-<img src="./images/content-map.png" width="350" alt="Original Image">
-
-#### Desktop (1920px) <br>🟢 **Passed**
-<img src="./images/live/content-content-map-desktop.png" width="100%" alt="Desktop">
-
-| Tablet (768px) | Mobile (375px) |
-| :---: | :---: |
-| <img src="./images/live/content-content-map-tablet.png" width="350" alt="Tablet"><br>🟢 **Passed** | <img src="./images/live/content-content-map-mobile.png" width="175" alt="Mobile"><br>🟢 **Passed** |
-
-[Detailed Documentation](./fragments/content/content-map.md)
-
---- 
-
 ### Service Card
 
 #### Desktop (1920px) <br>🟢 **Passed**
@@ -179,38 +133,6 @@ A lifestyle-focused design system with a scoped container architecture, high-fid
 | <img src="./images/live/content-service-link-button-tablet.png" width="350" alt="Tablet"><br>🟢 **Passed** | <img src="./images/live/content-service-link-button-mobile.png" width="175" alt="Mobile"><br>🟢 **Passed** |
 
 [Detailed Documentation](./fragments/content/service-link-button.md)
-
---- 
-
-## Heathcare Portal
-
-### Dashboard Container
-
-**Snapshot Prerequisites / Layout Components:**
-- Fragment: `activity-heatmap`
-- Fragment: `radial-kpi-gauge`
-
-#### Desktop (1920px) <br>🟢 **Passed**
-<img src="./images/live/heathcare-portal-dashboard-container-desktop.png" width="100%" alt="Desktop">
-
-| Tablet (768px) | Mobile (375px) |
-| :---: | :---: |
-| <img src="./images/live/heathcare-portal-dashboard-container-tablet.png" width="350" alt="Tablet"><br>🟢 **Passed** | <img src="./images/live/heathcare-portal-dashboard-container-mobile.png" width="175" alt="Mobile"><br>🟢 **Passed** |
-
-[Detailed Documentation](./fragments/dashboard-components/dashboard-container.md)
-
---- 
-
-### Dashboard Filter
-
-#### Desktop (1920px) <br>🟢 **Passed**
-<img src="./images/live/heathcare-portal-dashboard-filter-desktop.png" width="100%" alt="Desktop">
-
-| Tablet (768px) | Mobile (375px) |
-| :---: | :---: |
-| <img src="./images/live/heathcare-portal-dashboard-filter-tablet.png" width="350" alt="Tablet"><br>🟢 **Passed** | <img src="./images/live/heathcare-portal-dashboard-filter-mobile.png" width="175" alt="Mobile"><br>🟢 **Passed** |
-
-[Detailed Documentation](./fragments/dashboard-components/dashboard-filter.md)
 
 --- 
 

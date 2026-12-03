@@ -22,7 +22,7 @@ The automated testing process follows these steps when
    **Sidecar** architecture (bundling Elasticsearch and the DB into the same
    pod), defaults to the **PostgreSQL** database, and communicates over **HTTP**
    (port 8080).
-3. **Build & Deploy:** Compiles all fragments
+3. **Build & Deploy:** Compiles all fragments except those in `deprecated/`
    (`./create-fragment-zips.sh --all`) and deploys the ZIPs, language modules,
    and showcase data directly into the LDM container via `docker cp`.
 4. **Data Sync Buffer:** Polls the Liferay logs to ensure the Headless Batch
@@ -37,6 +37,12 @@ The automated testing process follows these steps when
      to prevent downstream 404s.
    - **Page Creation**: For registered fragments, the script programmatically
      constructs a dedicated Content Page via the **Headless Delivery API**.
+   - **Core Scope**: Only fragments listed in
+     [`core-fragments.json`](../core-fragments.json) get a test page. Best-effort
+     fragments are still deployed (core fragments can embed them) but are not
+     tested. Set `E2E_SCOPE=all` (or the `scope` input of the `e2e.yml`
+     workflow) to test every fragment. In CI, `e2e.yml` runs monthly and on
+     demand.
 6. **Responsive UI Testing:** Playwright runs the `fragments.spec.js` suite
    across three viewports.
    - **Hardened Assertions**: Tests no longer just check for a container; they
@@ -69,12 +75,14 @@ Ensure the following tools are installed and available in your `PATH`:
   >
   > If your nvm install lives in a non-standard location, set `NVM_DIR`
   > before invoking the script:
+  >
   > ```bash
   > NVM_DIR=/path/to/nvm bash scripts/test-runner.sh
   > ```
   >
   > In CI environments where `node`/`npm` are installed globally (not via nvm),
   > the bootstrap block is a no-op and adds no overhead.
+
 - `docker`
 - `curl` & `jq`
 - `ldm` (Liferay Docker Manager, minimum version 2.5.0)
@@ -191,7 +199,7 @@ is especially useful when testing against an existing project where the password
 was changed:
 
 ```bash
-LIFERAY_USER="admin@mycompany.com" LIFERAY_PASSWORD="MySecurePassword123" ./scripts/test-runner.sh -p my-liferay-instance
+LIFERAY_USER="admin@mycompany.com" LIFERAY_PASSWORD="<your-password>" ./scripts/test-runner.sh -p my-liferay-instance
 ```
 
 ### Important Execution Notes
@@ -299,7 +307,7 @@ You can customize the generated page layout or the fragment configuration used d
 
 ### 1. `test-data.json`
 
-This file defines the semantic layout structure and inner child elements for the fragment. This is particularly useful for container fragments (like `dashboard-container` or `interactive-wizard`) which require nested components to render properly.
+This file defines the semantic layout structure and inner child elements for the fragment. This is particularly useful for container fragments (like `aura-scoped-container` or `interactive-wizard`) which require nested components to render properly.
 
 - **Location:** `<fragment-name>/test/test-data.json`
 
@@ -446,4 +454,4 @@ sequenceDiagram
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-26_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

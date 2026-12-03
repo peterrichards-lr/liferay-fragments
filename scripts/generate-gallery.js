@@ -58,7 +58,10 @@ function normalisePlaywrightStatus(test) {
  */
 function generateGallery() {
   // 1. Find all collections
-  const collections = globSync('*/main/collection.json');
+  const collections = globSync('*/main/collection.json', {
+    // Deprecated fragments are not maintained and are kept out of the gallery.
+    ignore: ['deprecated/**'],
+  });
 
   // Ensure live images directory exists
   if (!fs.existsSync(LIVE_IMAGES_DIR)) {

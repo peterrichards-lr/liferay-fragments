@@ -8,7 +8,7 @@ following Liferay configurations are necessary.
 
 ## 1. Service Access Policies (SAP)
 
-Many fragments (e.g., `Content Map`, `Hero Assets`, `Public Comments`) use
+Many fragments (e.g., `Hero Assets`, `Meta-Object Table`, `Public Comments`) use
 Headless APIs to fetch data. By default, these APIs are restricted for Guest
 users.
 
@@ -18,11 +18,6 @@ Navigate to **Control Panel -> Security -> Service Access Policy**. Create or
 update a policy (e.g., `GUEST_READ`) with the following signatures based on the
 fragments you use:
 
-- **Content Map**:
-  - `com.liferay.headless.delivery.internal.resource.v1_0.ContentSetElementResourceImpl#getContentSetContentSetElementsPage`
-  - `com.liferay.headless.delivery.internal.resource.v1_0.ContentSetElementResourceImpl#getSiteContentSetByKeyContentSetElementsPage`
-  - `com.liferay.headless.admin.taxonomy.internal.resource.v1_0.BaseTaxonomyCategoryResourceImpl#getTaxonomyVocabularyTaxonomyCategoriesPage`
-  - `com.liferay.headless.delivery.internal.resource.v1_0.ContentTemplateResourceImpl#getSiteContentTemplate`
 - **Hero Assets / Documents**:
   - `com.liferay.headless.delivery.internal.resource.v1_0.DocumentResourceImpl#getDocument`
 - **Object Metadata Discovery (Meta-Object fragments)**:
@@ -197,4 +192,4 @@ that does not support this API, you may need to "backport" the logic.
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-09_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

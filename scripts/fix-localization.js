@@ -53,7 +53,7 @@ try {
 } catch (e) {}
 
 const propFiles = globSync('**/Language_en_US.properties', {
-  ignore: ['node_modules/**', ...ldmIgnores],
+  ignore: ['node_modules/**', 'deprecated/**', ...ldmIgnores],
 });
 
 console.log(

@@ -112,6 +112,7 @@ function runLinter() {
       'node_modules/**',
       'temp*/**',
       'docs/test-results/**',
+      'deprecated/**',
       ...ldmIgnores,
     ],
   });
@@ -121,7 +122,7 @@ function runLinter() {
 
   // Validate collection directory structures (must only contain main/ and test/)
   const collectionsList = globSync('**/main/collection.json', {
-    ignore: ['node_modules/**', 'temp*/**', ...ldmIgnores],
+    ignore: ['node_modules/**', 'temp*/**', 'deprecated/**', ...ldmIgnores],
   });
 
   // Detect orphaned collections: directories with fragments but no collection.json
@@ -729,7 +730,7 @@ function runLinter() {
   SITEKEY_SCAN_GLOBS.forEach((pattern) => {
     globSync(pattern, {
       cwd: process.cwd(),
-      ignore: ['node_modules/**', ...ldmIgnores],
+      ignore: ['node_modules/**', 'deprecated/**', ...ldmIgnores],
     }).forEach((rel) => {
       const abs = path.join(process.cwd(), rel);
       let content = '';
@@ -779,6 +780,7 @@ function runLinter() {
       'playwright-report/**',
       'test-results/**',
       'scratch/**',
+      'deprecated/**',
       ...ldmIgnores,
     ],
   }).forEach((rel) => {
@@ -908,6 +910,7 @@ function runLinter() {
       '.git/**',
       'temp*/**',
       'docs/test-results/**',
+      'deprecated/**',
     ],
   });
 

@@ -2,7 +2,13 @@ const fs = require('fs');
 const { globSync } = require('glob');
 
 const configFiles = globSync('**/configuration.json', {
-  ignore: ['node_modules/**', 'temp_extract/**', 'temp_inspect/**', '.ldm/**'],
+  ignore: [
+    'node_modules/**',
+    'temp_extract/**',
+    'temp_inspect/**',
+    '.ldm/**',
+    'deprecated/**',
+  ],
 });
 
 let modifiedCount = 0;

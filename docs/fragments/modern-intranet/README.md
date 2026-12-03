@@ -50,13 +50,12 @@ building employee portals, knowledge bases, and learning centers.
 Before developing new fragments, the following existing components should be
 evaluated for adaptation:
 
-| Existing Fragment                                    | Potential Use / Adaptation                                                                 |
-| :--------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| `content/fragments/service-card`                     | Can be adapted for **Action Items**, **Browse by Area**, and **Learning Recommendations**. |
-| `user-account/fragments/who-am-i`                    | Provides user context logic for the **Welcome Banner**.                                    |
-| `dashboard-components/fragments/dashboard-container` | Provides the layout foundation for the various homepage blocks.                            |
-| `profile/fragments/profile-summary`                  | Useful for user details in the header and feed.                                            |
-| `pulse/fragments/pulse-button`                       | Standardized button interaction.                                                           |
+| Existing Fragment                   | Potential Use / Adaptation                                                                 |
+| :---------------------------------- | :----------------------------------------------------------------------------------------- |
+| `content/fragments/service-card`    | Can be adapted for **Action Items**, **Browse by Area**, and **Learning Recommendations**. |
+| `user-account/fragments/who-am-i`   | Provides user context logic for the **Welcome Banner**.                                    |
+| `profile/fragments/profile-summary` | Useful for user details in the header and feed.                                            |
+| `pulse/fragments/pulse-button`      | Standardized button interaction.                                                           |
 
 ---
 
@@ -138,4 +137,4 @@ The batch job creates the following site-scoped Objects:
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-09_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_
