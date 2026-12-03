@@ -146,6 +146,11 @@ deploy_artifact() {
         node_ssh "mv '${REMOTE_DEPLOY_DIR}/${name}.tmp' '${REMOTE_DEPLOY_DIR}/${name}'"
     else
         cp "$src" "$PROJECT_PATH/deploy/${name}.tmp"
+        # Liferay's AutoDeployScanner skips any file it cannot write ("Unable to
+        # write <file>"). On a Linux runner the copy is owned by the runner
+        # (uid 1001, mode 644) while Liferay runs as uid 1000, so every ZIP sat
+        # in deploy/ untouched. Make it writable for the container user.
+        chmod 666 "$PROJECT_PATH/deploy/${name}.tmp"
         mv "$PROJECT_PATH/deploy/${name}.tmp" "$PROJECT_PATH/deploy/${name}"
     fi
 }
