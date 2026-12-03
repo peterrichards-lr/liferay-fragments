@@ -911,7 +911,11 @@ echo "  -> Realised Liferay Version: $REALISED_VERSION"
 
 # Rename the results file to be version-specific
 NEW_RESULTS_FILE="docs/test-results/results-${REALISED_VERSION}.md"
-mv "$RESULTS_FILE" "$NEW_RESULTS_FILE"
+# An exact tag (e.g. 2026.q1.12-lts) already names the file after the realised
+# version, and 'mv' onto itself fails, which aborted the run under 'set -e'.
+if [ "$RESULTS_FILE" != "$NEW_RESULTS_FILE" ]; then
+    mv "$RESULTS_FILE" "$NEW_RESULTS_FILE"
+fi
 RESULTS_FILE="$NEW_RESULTS_FILE"
 
 # Update results file with realised version
