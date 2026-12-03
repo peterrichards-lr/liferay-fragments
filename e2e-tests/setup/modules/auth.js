@@ -111,6 +111,12 @@ async function login(ctx) {
     return 0;
   });
 
+  ctx.companyId = await page.evaluate(() =>
+    window.Liferay && Liferay.ThemeDisplay && Liferay.ThemeDisplay.getCompanyId
+      ? Liferay.ThemeDisplay.getCompanyId()
+      : 0
+  );
+
   console.log(
     `Successfully logged in and saved state. (CSRF Token: ${ctx.pAuthToken ? 'Found' : 'Missing'}, Company Group ID: ${ctx.companyGroupId || 'Unknown'})`
   );

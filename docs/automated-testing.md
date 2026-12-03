@@ -46,8 +46,20 @@ The automated testing process follows these steps when
      GitHub-hosted runner, with LDM starting Liferay locally in Docker. It
      reads the DXP licence from the `DXP_LICENSE_XML` repository secret, so it
      only runs on `workflow_dispatch` and `schedule`, never on pull requests.
-     It reports peak memory and disk use in the run summary. The EC2-based
-     `e2e.yml` is kept for manual runs while EC2 is retired.
+     It reports peak memory and disk use in the run summary. The
+     `liferay_tag` input pins a Liferay release (for example
+     `2026.q1.12-lts`) and `ldm_version` pins LDM. The EC2-based `e2e.yml` is
+     kept for manual runs while EC2 is retired.
+   - **Deploy Diagnostics**: Every run records, in `e2e-tests/diagnostics/`
+     and the run summary, the LDM and Liferay versions, the extra OSGi
+     modules in `osgi/modules` (LDM installs workaround bundles there), and
+     the contents of `deploy/` right after the copy, after the settle wait and
+     after the tests. ZIPs still in `deploy/` after the wait were never picked
+     up; ZIPs gone with no collections registered were picked up and dropped.
+     The full Liferay log is saved with its auto-deploy and fragment-import
+     lines extracted. The global setup counts collections in the company
+     (Global) group, the Guest site and the test site, and stops the run if
+     none are registered, instead of failing every test.
 6. **Responsive UI Testing:** Playwright runs the `fragments.spec.js` suite
    across three viewports.
    - **Hardened Assertions**: Tests no longer just check for a container; they
@@ -219,9 +231,11 @@ LIFERAY_USER="admin@mycompany.com" LIFERAY_PASSWORD="<your-password>" ./scripts/
   auto-deploy folder with a global scope (`companyWebId: "liferay.com"`) were
   **silently dropped** by the auto-deploy scanner.
 
-  **Status**: ✅ **RESOLVED in `2026.q1.11-lts`** (confirmed Jul 26, 2026). First full E2E run
-  completed successfully with 27/27 collections and 129 fragments auto-deployed.
-  Upgrade to `2026.q1.11-lts` or later to resolve this issue.
+  The cause was a side effect of the security fix LPD-79101. Deploys scoped
+  to a site (for example Guest) were not affected.
+
+  **Status**: ✅ **Fixed in `2026.Q1.12` and `2026.Q3.0`** (also 7.4 U152),
+  according to the Jira ticket. Use `2026.q1.12-lts` or later.
 
 - **OSGi State Locking on External Drives / Fresh Volumes** (requires LDM ≥ `2.15.22-pre.24`):
   Docker volumes for Liferay's OSGi state are initialised with `root:root` ownership,

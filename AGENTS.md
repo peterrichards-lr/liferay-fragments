@@ -58,7 +58,7 @@ When beginning any task, read the corresponding `SKILL.md` before taking action:
 
 ## Current Work State (Session Context)
 
-- **Platform Target**: Liferay DXP `2026.q1.11-lts` (LPD-91054 fixed).
+- **Platform Target**: Liferay DXP `2026.q1` (latest update). LPD-91054 (Global auto-deploy silently dropped fragment sets) is fixed in `2026.Q1.12` and `2026.Q3.0`. The first hosted run on `2026.q1.15-lts` registered no collections; that is under investigation with the deploy diagnostics in `e2e-tests/diagnostics/`.
 - **E2E Runner**: CI E2E runs on GitHub-hosted runners with local LDM (`e2e-hosted.yml`). The EC2 nodes (`aws-1`, `aws-2`) are being retired; do not wake them or target them for new work. `e2e.yml` (EC2) remains for manual use only until retirement is complete.
 - **E2E Scope**: The E2E suite tests curated core fragments only, as listed in [`core-fragments.json`](./core-fragments.json). It runs monthly and on demand. Fragments in [`deprecated/`](./deprecated/README.md) are never built, linted, tested or edited.
 - **Active Session Scratchpad**: Transient, in-flight work state is maintained in `.agent-state.md` (gitignored).

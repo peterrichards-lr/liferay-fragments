@@ -30,6 +30,17 @@ page.
   on pull requests, and reports peak memory and disk use. The EC2-based
   `e2e.yml` is now manual only and will be removed once EC2 is retired.
 - CI (`ci.yml`) now runs the unit tests and the fragment build as well as lint.
+- E2E runs record deploy diagnostics on every run: LDM and Liferay versions,
+  extra OSGi modules, `deploy/` listings after the copy, after the settle wait
+  and after the tests, and the Liferay log with its auto-deploy and
+  fragment-import lines. The global setup also checks the Guest site and stops
+  the run when no fragment collections are registered. `e2e-hosted.yml` gains
+  a `liferay_tag` input.
+
+### Fixed
+
+- The docs gave `2026.q1.11-lts` as the fix for LPD-91054. Jira records the
+  fix in `2026.Q1.12` and `2026.Q3.0`.
 
 ### Deprecated
 

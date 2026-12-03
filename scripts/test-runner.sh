@@ -338,6 +338,16 @@ matches_filter() {
 }
 
 # Cleanup and Exit Traps
+# Deploy diagnostics (scripts/e2e-diagnostics.sh) for a container on this
+# machine's Docker daemon. Best effort: never fails the run.
+DIAG_DIR="e2e-tests/diagnostics"
+DIAG_LOGS_DONE=false
+run_diagnostics() {
+    [ -z "$NODE_TARGET" ] || return 0
+    docker inspect "$PROJECT_NAME" > /dev/null 2>&1 || return 0
+    ./scripts/e2e-diagnostics.sh "$@" || true
+}
+
 cleanup() {
     echo ""
     echo "======================================================"
@@ -349,6 +359,10 @@ cleanup() {
             echo " Project directory: $PROJECT_PATH"
         fi
     else
+        # A run that exits early still leaves the Liferay log behind.
+        if [ "$DIAG_LOGS_DONE" != true ] && [ -n "$PROJECT_NAME" ]; then
+            run_diagnostics logs "$PROJECT_NAME" "$DIAG_DIR"
+        fi
         echo " Tearing down Liferay Docker Manager project..."
         log_command "ldm rm \"$PROJECT_NAME\" -y --delete"
         ldm rm "$PROJECT_NAME" -y --delete > /dev/null 2>&1 || true
@@ -579,7 +593,7 @@ echo "  -> All dependencies met. LDM version: $LDM_VERSION"
 echo ""
 echo "Cleaning up previous test artifacts..."
 echo "  -> Purging old visual snapshots..."
-rm -rf e2e-tests/snapshots/ e2e-tests/playwright-report/ e2e-tests/playwright_output.log \
+rm -rf e2e-tests/diagnostics/ e2e-tests/snapshots/ e2e-tests/playwright-report/ e2e-tests/playwright_output.log \
        playwright-report/ test-results/ state.json ldm_startup.log \
        e2e-tests/playwright-results.json \
        e2e-tests/generated-test-pages.json \
@@ -1058,6 +1072,8 @@ else
         done
     done
 
+    run_diagnostics deploy "$PROJECT_NAME" "$PROJECT_PATH" "$DIAG_DIR" after-copy
+
     # 5.1 Wait for Deployments and System to Settle
     echo ""
     echo "  -> Giving Liferay Auto-Deploy Scanner time to pick up files..."
@@ -1070,6 +1086,11 @@ else
         exit 1
     fi
     echo "  -> System has settled."
+    # Recorded on every run, pass or fail: artefacts still in deploy/ here were
+    # never picked up; artefacts gone with no collections registered were
+    # picked up and dropped (LPD-91054).
+    run_diagnostics environment "$PROJECT_NAME" "$PROJECT_PATH" "$DIAG_DIR" "$REALISED_VERSION"
+    run_diagnostics deploy "$PROJECT_NAME" "$PROJECT_PATH" "$DIAG_DIR" after-wait
     echo "  -> Triggering search index rebuild via LDM reindex..."
     ldm reindex "$PROJECT_NAME" -y || true
 fi
@@ -1155,6 +1176,13 @@ set -e
 
 echo "  -> Verifying visual rendering and checking regressions..."
 node scripts/verify-snapshots.js
+
+# Deploy folder at the end of the run, and the full Liferay log with its
+# auto-deploy and fragment-import lines, saved before teardown removes the
+# container.
+run_diagnostics deploy "$PROJECT_NAME" "$PROJECT_PATH" "$DIAG_DIR" after-tests
+run_diagnostics logs "$PROJECT_NAME" "$DIAG_DIR"
+DIAG_LOGS_DONE=true
 
 # Issue #68: DXP Container Log Analysis
 # Scan Liferay container logs for silent fatal exceptions that don't surface to

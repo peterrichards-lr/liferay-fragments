@@ -26,8 +26,13 @@ on:
         required: false
         default: ''
         type: string
+      liferay_tag:
+        description: 'Liferay tag or prefix (e.g. 2026.q1, 2026.q1.12-lts). Empty means 2026.q1 (latest update).'
+        required: false
+        default: ''
+        type: string
       ldm_version:
-        description: 'LDM release tag (e.g. v2.15.30). Empty means latest.'
+        description: 'LDM release tag (e.g. v2.15.28). Empty means latest.'
         required: false
         default: ''
         type: string
@@ -92,8 +97,11 @@ jobs:
           fi
           echo "Downloading LDM from: $URL"
           curl -sSL -f -o /tmp/ldm "$URL"
-          chmod +x /tmp/ldm
+          chmod 755 /tmp/ldm
           sudo mv /tmp/ldm /usr/local/bin/ldm
+          # LDM warns when its binary is writable by a non-root account
+          # (GHSA-cq82-rxm7-vw5c).
+          sudo chown root:root /usr/local/bin/ldm
           ldm version --no-color --no-unicode || ldm --version
 
       - name: Install DXP licence
@@ -120,12 +128,20 @@ jobs:
         env:
           E2E_SCOPE: ${{ inputs.scope || 'core' }}
           TEST_FILTER_INPUT: ${{ inputs.filter }}
+          LIFERAY_TAG_INPUT: ${{ inputs.liferay_tag }}
         run: |
           # No node target: LDM runs Liferay on this runner's Docker daemon.
           unset LDM_NODE_TARGET LDM_TARGET_NODE NODE_TARGET
           ARGS=()
           if [ -n "$TEST_FILTER_INPUT" ]; then
             ARGS+=("-f" "$TEST_FILTER_INPUT")
+          fi
+          if [ -n "$LIFERAY_TAG_INPUT" ]; then
+            if ! [[ "$LIFERAY_TAG_INPUT" =~ ^[0-9]{4}\.[a-z0-9]+(\.[0-9]+(-lts)?)?$ ]]; then
+              echo "::error::liferay_tag '$LIFERAY_TAG_INPUT' is not a Liferay tag or prefix (e.g. 2026.q1 or 2026.q1.12-lts)."
+              exit 1
+            fi
+            ARGS+=("$LIFERAY_TAG_INPUT")
           fi
           ./scripts/test-runner.sh "${ARGS[@]}"
 
@@ -145,6 +161,7 @@ jobs:
           path: |
             e2e-tests/playwright-report/
             e2e-tests/playwright_output.log
+            e2e-tests/diagnostics/
             docs/test-results/
             e2e-tests/snapshots/
             ${{ runner.temp }}/resource-usage.log
