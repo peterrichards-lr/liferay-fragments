@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project are documented in this file. Release notes
+for each tag are also generated on the
+[Releases](https://github.com/peterrichards-lr/liferay-fragments/releases)
+page.
+
+## [Unreleased]
+
+### Changed
+
+- The library now focuses on content and presentation fragments edited in the
+  page editor, split into a curated **core** and **best-effort** fragments. The
+  README has a Collections table with a Status column and a Maintenance model
+  section. `core-fragments.json` is the source of truth for the core list.
+- A fragment is core when the readiness audit in `todo.md` marks it YES for
+  Docs, i18n, Func. Validated and Thumb, giving 43 core fragments. Fragments
+  whose thumbnail is a shared placeholder or is not committed, or that are
+  already named "(DEPRECATED)", are best effort.
+- The E2E suite (`e2e.yml`) now tests core fragments only (set the `scope`
+  input to `all` to test everything). It runs monthly and on demand, and no
+  longer runs when a release tag is pushed.
+- CI (`ci.yml`) now runs the unit tests and the fragment build as well as lint.
+
+### Deprecated
+
+- Content Map, Data Grid Inline Editing, Interactive Floorplan, Dashboard
+  Container and Dashboard Filter are deprecated and have moved to
+  `deprecated/`, keeping their collection structure. They are superseded by a
+  client-extension widget kit and are no longer built, deployed, linted, tested
+  or shown in the gallery. See `deprecated/README.md`.
+
+<!-- markdownlint-disable MD049 -->
+
+---
+
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

@@ -69,11 +69,7 @@ const mappings = {
     ],
   },
   dashboard: {
-    fragments: [
-      'dashboard-container',
-      'meta-object-table',
-      'interactive-event-timeline',
-    ],
+    fragments: ['meta-object-table', 'interactive-event-timeline'],
     children: [
       {
         type: 'Fragment',
@@ -115,6 +111,7 @@ const fragmentFiles = globSync('**/main/fragment.json', {
     '**/e2e-tests/**',
     '**/zips/**',
     '**/temp*/**',
+    '**/deprecated/**',
   ],
 });
 

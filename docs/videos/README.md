@@ -31,10 +31,11 @@ menu.
 
 [Building a righthand side menu](building-righthand-side-menu.mp4)
 
-## Content Map
+## Content Map (Deprecated)
 
 These videos demonstrate the various configuration levels of the Content Map
-fragment.
+fragment. Content Map is deprecated and no longer maintained; see
+[`deprecated/README.md`](../../deprecated/README.md).
 
 [Basic Configuration](content-map-fragment-basic.mp4)
 
@@ -46,4 +47,4 @@ fragment.
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-09_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

@@ -7,6 +7,8 @@ function getFiles(dir) {
   list.forEach((file) => {
     const fullPath = path.join(dir, file);
     const stat = fs.statSync(fullPath);
+    // deprecated/ holds unmaintained fragments; leave them untouched.
+    if (fullPath === path.join(rootDir, 'deprecated')) return;
     if (stat && stat.isDirectory()) {
       results = results.concat(getFiles(fullPath));
     } else if (file === 'configuration.json') {

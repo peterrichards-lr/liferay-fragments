@@ -4,9 +4,9 @@ This registry documents all page fragments that are excluded from the main [Visu
 
 ## Summary
 
-- **Total Fragments**: 126
-- **Total Excluded**: 89
-- **Total Included**: 37
+- **Total Fragments**: 121
+- **Total Excluded**: 88
+- **Total Included**: 33
 
 ## Excluded Fragments List
 
@@ -57,7 +57,6 @@ This registry documents all page fragments that are excluded from the main [Visu
 | Header Components     | Search Button                                  | Utility        | Explicitly set excludeFromGallery: true in test-data.json | `Search Bar` (in Header Components), `Master Page Header` (in Header Components)                                                                                                                  |
 | Header Components     | Site Name                                      | Utility        | No test-data.json pageLayout configuration provided       | `Master Page Header` (in Header Components), `Logo Zone` (in Responsive Menus)                                                                                                                    |
 | Header Components     | User Personal Bar                              | Utility        | Explicitly set excludeFromGallery: true in test-data.json | `Master Page Header` (in Header Components)                                                                                                                                                       |
-| Heathcare Portal      | Dashboard Filter                               | Utility        | No test-data.json pageLayout configuration provided       | _Standalone / None_                                                                                                                                                                               |
 | Hero Assets           | Banner Video                                   | Utility        | No test-data.json pageLayout configuration provided       | _Standalone / None_                                                                                                                                                                               |
 | Miscellaneous         | Back Button                                    | Utility        | No test-data.json pageLayout configuration provided       | _Standalone / None_                                                                                                                                                                               |
 | Miscellaneous         | Customer Registration (Misc) (Deprecated)      | Deprecated     | Fragment is explicitly Deprecated                         | _Standalone / None_                                                                                                                                                                               |
@@ -106,4 +105,4 @@ This registry documents all page fragments that are excluded from the main [Visu
 
 ---
 
-_Last Updated: 2026-08-14_ | _Last Reviewed: 2026-07-09_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

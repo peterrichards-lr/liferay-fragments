@@ -124,6 +124,12 @@ deploy_item() {
     local NAME=$1
     local FOUND=false
 
+    # deprecated/ holds unmaintained fragments that are never built or deployed.
+    if [ -n "$(find deprecated -maxdepth 3 -type d -name "$NAME" 2>/dev/null)" ]; then
+        echo "  !! Skipping '$NAME': it is deprecated and no longer deployed (see deprecated/README.md)."
+        return
+    fi
+
     echo "Checking for assets related to '$NAME'..."
 
     # Determine primary and secondary suffixes for fallback

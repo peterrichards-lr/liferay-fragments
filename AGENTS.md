@@ -60,6 +60,7 @@ When beginning any task, read the corresponding `SKILL.md` before taking action:
 
 - **Platform Target**: Liferay DXP `2026.q1.11-lts` (LPD-91054 fixed).
 - **Mandatory Target Node**: **`aws-1`** (`51.20.52.201`). All remote test execution and LDM container deployments for `liferay-fragments` MUST default to `aws-1`.
+- **E2E Scope**: The E2E suite tests curated core fragments only, as listed in [`core-fragments.json`](./core-fragments.json). It runs monthly and on demand. Fragments in [`deprecated/`](./deprecated/README.md) are never built, linted, tested or edited.
 - **Active Session Scratchpad**: Transient, in-flight work state is maintained in `.agent-state.md` (gitignored).
   - **On Start / Resume**: Read `.agent-state.md` for the active objective, in-flight sub-steps, and blocker notes.
   - **Mid-Task Handoff**: Update `.agent-state.md` before pausing or switching AI providers.
@@ -69,4 +70,4 @@ When beginning any task, read the corresponding `SKILL.md` before taking action:
 
 ---
 
-_Last Updated: 2026-08-19_ | _Last Reviewed: 2026-08-19_
+_Last Updated: 2026-12-03_ | _Last Reviewed: 2026-12-03_

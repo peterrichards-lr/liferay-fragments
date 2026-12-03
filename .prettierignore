@@ -11,3 +11,6 @@ test-results/
 # CSS files containing FreeMarker namespace variables
 layout-components/fragments/primary-card/index.css
 layout-components/fragments/secondary-card/index.css
+
+# Deprecated, unmaintained fragments (see deprecated/README.md)
+deprecated/

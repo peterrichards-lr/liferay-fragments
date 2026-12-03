@@ -24,13 +24,13 @@ to what the Asset Publisher provides.
   This uses custom placeholders which are substituted when the template is
   rendered in the fragment.
 
-![ontnet Map](../../docs/images/content-map.png)
+![ontnet Map](../../../docs/images/content-map.png)
 
 ### Videos
 
-- [Custom Markers](../../docs/videos/Content%20Map%20Fragment%20-%20Custom%20Markers.mp4)
-- [Basic](../../docs/videos/Content%20Map%20Fragment%20-%20Basic.mp4)
-- [Advanced](../../docs/videos/Content%20Map%20Fragment%20-%20Advanced.mp4)
+- [Custom Markers](../../../docs/videos/Content%20Map%20Fragment%20-%20Custom%20Markers.mp4)
+- [Basic](../../../docs/videos/Content%20Map%20Fragment%20-%20Basic.mp4)
+- [Advanced](../../../docs/videos/Content%20Map%20Fragment%20-%20Advanced.mp4)
 
 ### Usage
 
@@ -70,7 +70,7 @@ category or it was not found.**
 3. For each category, add icon, colour and priority properties
 4. Assign one or more categories to the web content items
 
-![Category - properties](../../docs/images/content-map-category-properties.png)
+![Category - properties](../../../docs/images/content-map-category-properties.png)
 
 ### Custom Info Window
 
@@ -131,7 +131,7 @@ Finally, to define a custom template, add this service signature:
 
 `com.liferay.headless.delivery.internal.resource.v1_0.ContentTemplateResourceImpl#getSiteContentTemplate`
 
-![Service Access Policy](../../docs/images/content-map-service-access-policy.png)
+![Service Access Policy](../../../docs/images/content-map-service-access-policy.png)
 
 <!-- markdownlint-disable MD049 -->
 

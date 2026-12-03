@@ -4,7 +4,7 @@ const { globSync } = require('glob');
 
 // Find all configuration.json files
 const configFiles = globSync('**/configuration.json', {
-  ignore: ['node_modules/**', 'zips/**', 'e2e-tests/**'],
+  ignore: ['node_modules/**', 'zips/**', 'e2e-tests/**', 'deprecated/**'],
 });
 
 console.log(`Found ${configFiles.length} configuration files.`);

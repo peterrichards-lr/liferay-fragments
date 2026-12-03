@@ -1,11 +1,22 @@
 name: E2E Integration Tests
 
+# E2E checks the curated core fragments (core-fragments.json) against new
+# Liferay versions. Best-effort and deprecated fragments are not tested.
+# It runs monthly and on demand only; it no longer runs on release tags, so a
+# release never waits on (or pays for) a remote test node.
 on:
-  push:
-    tags:
-      - 'v*'
+  schedule:
+    - cron: '0 6 1 * *' # 06:00 UTC on the 1st of each month
   workflow_dispatch:
     inputs:
+      scope:
+        description: 'Fragments to test: core (curated core only) or all'
+        required: false
+        default: 'core'
+        type: choice
+        options:
+          - core
+          - all
       node:
         description: 'Target Node Name (aws-1 or aws-2)'
         required: false
@@ -114,6 +125,7 @@ jobs:
       - name: Run E2E Test Suite
         env:
           LDM_NODE_TARGET: ${{ env.LDM_NODE_TARGET }}
+          E2E_SCOPE: ${{ inputs.scope || 'core' }}
           NODE_POWER_CONFIG_URL: ${{ vars.NODE_POWER_CONFIG_URL }}
         run: |
           ARGS=()

@@ -233,90 +233,89 @@ async function provisionSite(ctx, apiContext) {
           }
           await new Promise((resolve) => setTimeout(resolve, 5000));
         }
-          for (const entry of entries) {
-            let approved = entry.status === 0;
-            if (!approved) {
-              console.log(
-                `  -> [PENDING/DRAFT] Fragment "${entry.name}" (${entry.fragmentEntryKey}) has status ${entry.status}. Approving...`
-              );
-              try {
-                let sanitizedConfig = entry.configuration || '';
-                if (sanitizedConfig) {
-                  try {
-                    const configObj = JSON.parse(sanitizedConfig);
-                    let modifications = [];
-                    if (configObj.fieldSets) {
-                      for (const fieldSet of configObj.fieldSets) {
-                        if (fieldSet.fields) {
-                          for (const field of fieldSet.fields) {
-                            if (field.dataType === 'boolean') {
-                              delete field.dataType;
-                              modifications.push('removed "boolean"');
-                            } else if (field.dataType === 'number') {
-                              field.dataType = 'int';
-                              modifications.push(
-                                `"number"→"int" for ${field.name}`
-                              );
-                            }
+        for (const entry of entries) {
+          let approved = entry.status === 0;
+          if (!approved) {
+            console.log(
+              `  -> [PENDING/DRAFT] Fragment "${entry.name}" (${entry.fragmentEntryKey}) has status ${entry.status}. Approving...`
+            );
+            try {
+              let sanitizedConfig = entry.configuration || '';
+              if (sanitizedConfig) {
+                try {
+                  const configObj = JSON.parse(sanitizedConfig);
+                  let modifications = [];
+                  if (configObj.fieldSets) {
+                    for (const fieldSet of configObj.fieldSets) {
+                      if (fieldSet.fields) {
+                        for (const field of fieldSet.fields) {
+                          if (field.dataType === 'boolean') {
+                            delete field.dataType;
+                            modifications.push('removed "boolean"');
+                          } else if (field.dataType === 'number') {
+                            field.dataType = 'int';
+                            modifications.push(
+                              `"number"→"int" for ${field.name}`
+                            );
                           }
                         }
                       }
                     }
-                    if (modifications.length > 0) {
-                      sanitizedConfig = JSON.stringify(configObj);
-                      console.log(
-                        `     [SANITIZED] ${entry.name}: ${modifications.join(', ')}`
-                      );
-                    }
-                  } catch (parseErr) {
-                    // If configuration is not valid JSON, pass it through as-is
                   }
+                  if (modifications.length > 0) {
+                    sanitizedConfig = JSON.stringify(configObj);
+                    console.log(
+                      `     [SANITIZED] ${entry.name}: ${modifications.join(', ')}`
+                    );
+                  }
+                } catch (parseErr) {
+                  // If configuration is not valid JSON, pass it through as-is
                 }
+              }
 
-                const approveResp = await apiContext.post(
-                  `/api/jsonws/fragment.fragmententry/update-fragment-entry?p_auth=${ctx.pAuthToken}`,
-                  {
-                    form: {
-                      fragmentEntryId: entry.fragmentEntryId,
-                      fragmentCollectionId: entry.fragmentCollectionId,
-                      name: entry.name,
-                      css: entry.css || '',
-                      html: entry.html || '',
-                      js: entry.js || '',
-                      cacheable:
-                        entry.cacheable !== undefined ? entry.cacheable : true,
-                      configuration: sanitizedConfig,
-                      icon: entry.icon || '',
-                      previewFileEntryId: entry.previewFileEntryId || 0,
-                      readOnly:
-                        entry.readOnly !== undefined ? entry.readOnly : false,
-                      typeOptions: entry.typeOptions || '',
-                      status: 0,
-                    },
-                  }
-                );
-                if (approveResp.ok()) {
-                  approved = true;
-                  console.log(
-                    `     🟢 Successfully approved fragment: ${entry.name}`
-                  );
-                } else {
-                  console.warn(
-                    `     🔴 Failed to approve fragment: ${entry.name} - ${approveResp.status()}`
-                  );
+              const approveResp = await apiContext.post(
+                `/api/jsonws/fragment.fragmententry/update-fragment-entry?p_auth=${ctx.pAuthToken}`,
+                {
+                  form: {
+                    fragmentEntryId: entry.fragmentEntryId,
+                    fragmentCollectionId: entry.fragmentCollectionId,
+                    name: entry.name,
+                    css: entry.css || '',
+                    html: entry.html || '',
+                    js: entry.js || '',
+                    cacheable:
+                      entry.cacheable !== undefined ? entry.cacheable : true,
+                    configuration: sanitizedConfig,
+                    icon: entry.icon || '',
+                    previewFileEntryId: entry.previewFileEntryId || 0,
+                    readOnly:
+                      entry.readOnly !== undefined ? entry.readOnly : false,
+                    typeOptions: entry.typeOptions || '',
+                    status: 0,
+                  },
                 }
-              } catch (err) {
-                console.error(
-                  `     🔴 Exception during fragment approval: ${entry.name}`,
-                  err.message
+              );
+              if (approveResp.ok()) {
+                approved = true;
+                console.log(
+                  `     🟢 Successfully approved fragment: ${entry.name}`
+                );
+              } else {
+                console.warn(
+                  `     🔴 Failed to approve fragment: ${entry.name} - ${approveResp.status()}`
                 );
               }
+            } catch (err) {
+              console.error(
+                `     🔴 Exception during fragment approval: ${entry.name}`,
+                err.message
+              );
             }
-            if (approved) {
-              registeredKeys.push(entry.fragmentEntryKey);
-              ctx.dbFragmentKeyToERC[entry.fragmentEntryKey] =
-                entry.externalReferenceCode;
-            }
+          }
+          if (approved) {
+            registeredKeys.push(entry.fragmentEntryKey);
+            ctx.dbFragmentKeyToERC[entry.fragmentEntryKey] =
+              entry.externalReferenceCode;
           }
         }
       }
@@ -340,6 +339,7 @@ async function provisionSite(ctx, apiContext) {
       '**/node_modules/**',
       '**/temp*/**',
       '**/zips/**',
+      '**/deprecated/**',
       '**/e2e-tests/**',
     ],
   });
@@ -380,6 +380,7 @@ async function provisionSite(ctx, apiContext) {
       '**/node_modules/**',
       '**/temp*/**',
       '**/zips/**',
+      '**/deprecated/**',
       '**/e2e-tests/**',
       ...ldmIgnores,
     ],
@@ -388,7 +389,10 @@ async function provisionSite(ctx, apiContext) {
   if (process.env.TEST_FILTER) {
     let filterRegex;
     try {
-      const pattern = process.env.TEST_FILTER.replace(/-/g, '[- ]').replace(/,/g, '|');
+      const pattern = process.env.TEST_FILTER.replace(/-/g, '[- ]').replace(
+        /,/g,
+        '|'
+      );
       filterRegex = new RegExp(`(${pattern})`, 'i');
     } catch (e) {
       const escaped = process.env.TEST_FILTER.replace(
@@ -437,6 +441,25 @@ async function provisionSite(ctx, apiContext) {
     });
     console.log(
       `  -> Test filter '${process.env.TEST_FILTER}' applied: Seeding ${fragmentFiles.length} matching pages.`
+    );
+  }
+
+  // Scope the suite to curated core fragments (core-fragments.json). Best-effort
+  // fragments are still deployed, because core fragments can embed them, but
+  // they get no test page. Set E2E_SCOPE=all to test every fragment.
+  const e2eScope = (process.env.E2E_SCOPE || 'core').toLowerCase();
+  if (e2eScope !== 'all') {
+    const coreList = JSON.parse(
+      fs.readFileSync(path.join(ctx.projectRoot, 'core-fragments.json'), 'utf8')
+    ).fragments;
+    const coreDirs = new Set(
+      coreList.map((rel) => path.resolve(ctx.projectRoot, rel))
+    );
+    fragmentFiles = fragmentFiles.filter((file) =>
+      coreDirs.has(path.dirname(path.dirname(file)))
+    );
+    console.log(
+      `  -> E2E scope 'core': Seeding ${fragmentFiles.length} of ${coreList.length} core fragments.`
     );
   }
   ctx.fragmentFiles = fragmentFiles;

@@ -111,6 +111,7 @@ async function configurePermissions(ctx, page) {
         '**/node_modules/**',
         '**/e2e-tests/**',
         '**/zips/**',
+        '**/deprecated/**',
         '**/temp*/**',
       ],
     });
@@ -119,7 +120,10 @@ async function configurePermissions(ctx, page) {
     if (process.env.TEST_FILTER) {
       let filterRegex;
       try {
-        const pattern = process.env.TEST_FILTER.replace(/-/g, '[- ]').replace(/,/g, '|');
+        const pattern = process.env.TEST_FILTER.replace(/-/g, '[- ]').replace(
+          /,/g,
+          '|'
+        );
         filterRegex = new RegExp(`(${pattern})`, 'i');
       } catch (e) {
         const escaped = process.env.TEST_FILTER.replace(
