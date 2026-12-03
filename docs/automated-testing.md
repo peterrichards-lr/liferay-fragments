@@ -234,8 +234,15 @@ LIFERAY_USER="admin@mycompany.com" LIFERAY_PASSWORD="<your-password>" ./scripts/
   The cause was a side effect of the security fix LPD-79101. Deploys scoped
   to a site (for example Guest) were not affected.
 
-  **Status**: ✅ **Fixed in `2026.Q1.12` and `2026.Q3.0`** (also 7.4 U152),
-  according to the Jira ticket. Use `2026.q1.12-lts` or later.
+  **Status**: Fixed in `2026.Q1.12` and `2026.Q3.0` (also 7.4 U152),
+  according to the Jira ticket.
+
+  ⚠️ **Later 2026.Q1 updates are not yet verified.** The first GitHub-hosted
+  run on `2026.q1.15-lts` registered no fragment collections at all, with no
+  errors logged. Because LPD-91054 is fixed in that release, this would be a
+  regression or a different bug, not LPD-91054. Do not treat `2026.q1.15-lts`
+  (or any update after `2026.Q1.12`) as safe for auto-deploy until a hosted
+  E2E run on it passes.
 
 - **OSGi State Locking on External Drives / Fresh Volumes** (requires LDM ≥ `2.15.22-pre.24`):
   Docker volumes for Liferay's OSGi state are initialised with `root:root` ownership,
