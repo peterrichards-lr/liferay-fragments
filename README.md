@@ -185,9 +185,12 @@ Use the automated deployment script to push assets to your Liferay instance:
 > **⚠️ WARNING FOR LIFERAY 2026.Q1 LTS USERS** A bug in Liferay 2026.Q1 LTS
 > before `2026.Q1.12` (LPD-91054, fixed in `2026.Q1.12` and `2026.Q3.0`) causes
 > system-wide auto-deployment (`--global`) to fail or silently drop fragments.
-> If you need these fragments on the **Global Site** of an earlier 2026.Q1
-> update, **do not use the auto-deploy scripts**. You must navigate to the Global Site in the Liferay UI
-> and use the **Manual Import** feature to upload the ZIP files.
+> Auto-deploy on `2026.q1.15-lts` is **not yet verified**: the first test run on
+> it registered no fragments (under investigation).
+> If you need these fragments on the **Global Site** of an affected or
+> unverified 2026.Q1 update, **do not use the auto-deploy scripts**. Navigate
+> to the Global Site in the Liferay UI and use the **Manual Import** feature to
+> upload the ZIP files.
 
 _For more details, see the [Full Documentation](./docs/README.md)._
 
