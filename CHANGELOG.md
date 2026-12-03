@@ -39,6 +39,11 @@ page.
 
 ### Fixed
 
+- The `logo` header fragment failed to render (HTTP 500 when a page used it)
+  when its link was enabled, which is the default, but no link URL was set:
+  `configuration.linkUrl` was null in FreeMarker. Optional text and URL
+  fields now fall back to an empty string. This blocked E2E setup at the
+  `upper-header-layout` page.
 - Hosted E2E runs registered no fragment collections because Liferay never
   picked up the ZIPs: the runner copied them into `deploy/` as uid 1001 with
   mode 644, and Liferay (uid 1000) skips files it cannot write ("Unable to
