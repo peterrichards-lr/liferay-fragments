@@ -20,6 +20,11 @@ page.
 - The E2E suite (`e2e.yml`) now tests core fragments only (set the `scope`
   input to `all` to test everything). It runs monthly and on demand, and no
   longer runs when a release tag is pushed.
+- E2E now runs on a GitHub-hosted runner (`e2e-hosted.yml`): LDM starts
+  Liferay locally in Docker, with no AWS, EC2 or SSH. It runs monthly and on
+  demand, reads the DXP licence from the `DXP_LICENSE_XML` secret, never runs
+  on pull requests, and reports peak memory and disk use. The EC2-based
+  `e2e.yml` is now manual only and will be removed once EC2 is retired.
 - CI (`ci.yml`) now runs the unit tests and the fragment build as well as lint.
 
 ### Deprecated
