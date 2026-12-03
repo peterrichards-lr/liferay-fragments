@@ -1,0 +1,151 @@
+name: E2E Integration Tests (GitHub-hosted)
+
+# Runs the E2E suite on a GitHub-hosted runner, with LDM starting Liferay
+# locally in Docker. No AWS, EC2 or SSH is involved. This replaces the EC2-based
+# e2e.yml, which is kept (manual dispatch only) until EC2 is retired.
+#
+# SECURITY: this workflow reads the DXP_LICENSE_XML secret. It must only run on
+# workflow_dispatch and schedule. Never add pull_request or pull_request_target
+# triggers: they would let code from a fork run with access to the secret.
+# scripts/tests/workflow-triggers.test.js enforces this.
+on:
+  schedule:
+    - cron: '0 6 1 * *' # 06:00 UTC on the 1st of each month
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Fragments to test: core (curated core only) or all'
+        required: false
+        default: 'core'
+        type: choice
+        options:
+          - core
+          - all
+      filter:
+        description: 'Test filter pattern (e.g. aura, dynamic-collection-slider)'
+        required: false
+        default: ''
+        type: string
+      ldm_version:
+        description: 'LDM release tag (e.g. v2.15.30). Empty means latest.'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-hosted
+  cancel-in-progress: false
+
+jobs:
+  playwright-local:
+    name: Playwright Tests (GitHub-hosted, local LDM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Free up disk space
+        # The runner image ships toolchains this job never uses. Removing them
+        # leaves room for the Liferay, Elasticsearch and PostgreSQL images.
+        run: |
+          echo "Before:"; df -h /
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/share/swift \
+            /usr/local/lib/android \
+            /usr/local/share/boost \
+            /usr/local/.ghcup \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          echo "After:"; df -h /
+
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Start resource monitor
+        run: ./scripts/ci-resource-monitor.sh start "$RUNNER_TEMP/resource-usage.log"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        # Every Playwright project in e2e-tests/playwright.config.js uses Chromium.
+        run: npx playwright install --with-deps chromium
+
+      - name: Install LDM
+        env:
+          LDM_VERSION: ${{ inputs.ldm_version }}
+        run: |
+          if [ -z "$LDM_VERSION" ] || [ "$LDM_VERSION" = "latest" ]; then
+            URL="https://github.com/peterrichards-lr/liferay-docker-manager/releases/latest/download/ldm-linux"
+          else
+            URL="https://github.com/peterrichards-lr/liferay-docker-manager/releases/download/${LDM_VERSION}/ldm-linux"
+          fi
+          echo "Downloading LDM from: $URL"
+          curl -sSL -f -o /tmp/ldm "$URL"
+          chmod +x /tmp/ldm
+          sudo mv /tmp/ldm /usr/local/bin/ldm
+          ldm version --no-color --no-unicode || ldm --version
+
+      - name: Install DXP licence
+        # The licence is written to the LDM common directory, where
+        # test-runner.sh looks for an activation key. It is never printed.
+        env:
+          DXP_LICENSE_XML: ${{ secrets.DXP_LICENSE_XML }}
+        run: |
+          if [ -z "$DXP_LICENSE_XML" ]; then
+            echo "::error::The DXP_LICENSE_XML repository secret is not set."
+            exit 1
+          fi
+          mkdir -p ~/.ldm/common
+          chmod 700 ~/.ldm/common
+          printf '%s\n' "$DXP_LICENSE_XML" > ~/.ldm/common/activation-key.xml
+          chmod 600 ~/.ldm/common/activation-key.xml
+          if ! grep -q '<' ~/.ldm/common/activation-key.xml; then
+            echo "::error::DXP_LICENSE_XML does not look like XML (paste the raw .xml file contents)."
+            exit 1
+          fi
+          echo "DXP licence installed."
+
+      - name: Run E2E test suite
+        env:
+          E2E_SCOPE: ${{ inputs.scope || 'core' }}
+          TEST_FILTER_INPUT: ${{ inputs.filter }}
+        run: |
+          # No node target: LDM runs Liferay on this runner's Docker daemon.
+          unset LDM_NODE_TARGET LDM_TARGET_NODE NODE_TARGET
+          ARGS=()
+          if [ -n "$TEST_FILTER_INPUT" ]; then
+            ARGS+=("-f" "$TEST_FILTER_INPUT")
+          fi
+          ./scripts/test-runner.sh "${ARGS[@]}"
+
+      - name: Report resource usage
+        if: always()
+        run: ./scripts/ci-resource-monitor.sh report "$RUNNER_TEMP/resource-usage.log"
+
+      - name: Remove DXP licence
+        if: always()
+        run: rm -f ~/.ldm/common/activation-key.xml
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-test-artifacts
+          path: |
+            e2e-tests/playwright-report/
+            e2e-tests/playwright_output.log
+            docs/test-results/
+            e2e-tests/snapshots/
+            ${{ runner.temp }}/resource-usage.log
+          retention-days: 7

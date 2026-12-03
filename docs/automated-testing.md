@@ -40,9 +40,14 @@ The automated testing process follows these steps when
    - **Core Scope**: Only fragments listed in
      [`core-fragments.json`](../core-fragments.json) get a test page. Best-effort
      fragments are still deployed (core fragments can embed them) but are not
-     tested. Set `E2E_SCOPE=all` (or the `scope` input of the `e2e.yml`
-     workflow) to test every fragment. In CI, `e2e.yml` runs monthly and on
-     demand.
+     tested. Set `E2E_SCOPE=all` (or the `scope` input of the E2E
+     workflows) to test every fragment.
+   - **CI**: `e2e-hosted.yml` runs the suite monthly and on demand on a
+     GitHub-hosted runner, with LDM starting Liferay locally in Docker. It
+     reads the DXP licence from the `DXP_LICENSE_XML` repository secret, so it
+     only runs on `workflow_dispatch` and `schedule`, never on pull requests.
+     It reports peak memory and disk use in the run summary. The EC2-based
+     `e2e.yml` is kept for manual runs while EC2 is retired.
 6. **Responsive UI Testing:** Playwright runs the `fragments.spec.js` suite
    across three viewports.
    - **Hardened Assertions**: Tests no longer just check for a container; they
