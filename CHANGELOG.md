@@ -14,9 +14,13 @@ page.
   README has a Collections table with a Status column and a Maintenance model
   section. `core-fragments.json` is the source of truth for the core list.
 - A fragment is core when the readiness audit in `todo.md` marks it YES for
-  Docs, i18n, Func. Validated and Thumb, giving 43 core fragments. Fragments
-  whose thumbnail is a shared placeholder or is not committed, or that are
-  already named "(DEPRECATED)", are best effort.
+  Docs, i18n and Func. Validated and it has a committed, real thumbnail,
+  giving 38 core fragments. Shared placeholders, blank captures, loading
+  skeletons and generated name cards do not count as thumbnails. Fragments
+  already named "(DEPRECATED)" are best effort.
+- Fragment thumbnails (`thumbnail.png`) are no longer gitignored. Seven real
+  thumbnails that previously existed only in local checkouts are now
+  committed.
 - The E2E suite (`e2e.yml`) now tests core fragments only (set the `scope`
   input to `all` to test everything). It runs monthly and on demand, and no
   longer runs when a release tag is pushed.

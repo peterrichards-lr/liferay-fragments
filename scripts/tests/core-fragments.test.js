@@ -28,8 +28,11 @@ test('every core fragment exists and is not deprecated', () => {
   }
 });
 
-test('every core fragment has a real (non-placeholder) thumbnail', () => {
-  const placeholders = new Set(core.placeholderThumbnailMd5);
+test('every core fragment has a real (non-placeholder, non-rejected) thumbnail', () => {
+  const placeholders = new Set([
+    ...core.placeholderThumbnailMd5,
+    ...core.rejectedThumbnailMd5,
+  ]);
   for (const rel of core.fragments) {
     const thumb = path.join(ROOT, rel, 'main', 'thumbnail.png');
     assert.ok(fs.existsSync(thumb), `${rel}: missing thumbnail.png`);

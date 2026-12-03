@@ -27,6 +27,10 @@ generated-test-pages.json
 /docs/images/diffs/
 /docs/test-results
 *.png
+# Fragment thumbnails are part of each fragment and are committed. Only
+# commit real screenshots: not shared placeholders, blank captures or
+# generated name cards (see core-fragments.json).
+!thumbnail.png
 !/docs/images/live/
 !/docs/images/live/**/*.png
 !/e2e-tests/assets/**/*.png
