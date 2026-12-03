@@ -1,5 +1,5 @@
 {
-  "description": "Curated core fragments: tested by the E2E suite and kept current. A fragment is core when the Fragment Readiness Audit in todo.md marks it YES for Docs, i18n, Func. Validated and Thumb, and its thumbnail is not one of the shared placeholder images. Every other fragment is best effort. See the Maintenance model section of README.md.",
+  "description": "Curated core fragments: tested by the E2E suite and kept current. A fragment is core when the Fragment Readiness Audit in todo.md marks it YES for Docs, i18n, Func. Validated and Thumb, and it has a committed thumbnail that is not one of the shared placeholder images. Every other fragment is best effort. See the Maintenance model section of README.md.",
   "fragments": [
     "aura/main/aura-final-cta",
     "aura/main/aura-lookbook",
@@ -30,7 +30,6 @@
     "gemini-generated/main/object-linked-chart",
     "gemini-generated/main/pricing-comparison-grid",
     "gemini-generated/main/radial-kpi-gauge",
-    "header-components/main/linear-gradient-container-(custom)",
     "header-components/main/login-and-user-menu",
     "header-components/main/search-bar",
     "header-components/main/upper-header-layout",
@@ -44,8 +43,7 @@
     "populated-form-fields/main/populated-range",
     "remote-app-utilities/main/liferay-iframer",
     "responsive-menus/main/responsive-side-menu",
-    "tracker/main/tracker",
-    "tracker/main/tracker-step"
+    "tracker/main/tracker"
   ],
   "placeholderThumbnailMd5": [
     "0bfbc3584102dfd6ee5c04d3a16411d3",

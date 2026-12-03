@@ -21,7 +21,6 @@ thumbnails, gallery inclusion, and functional validation for each fragment.
 | - purchased-products                  | Best effort | YES  | YES  | NO    | YES    | YES     | YES             |
 | **Conditional Content**               | Core        | YES  | YES  | YES   | YES    | YES     | YES             |
 | **Content**                           | Best effort | YES  | YES  | PART  | PART   | PART    | YES             |
-| - content-map                         | Best effort | YES  | YES  | YES   | YES    | YES     | YES             |
 | - service-card                        | Core        | YES  | YES  | YES   | NO     | NO      | YES             |
 | - service-icon                        | Core        | YES  | YES  | YES   | NO     | NO      | YES             |
 | - service-link-button                 | Best effort | YES  | YES  | NO    | NO     | NO      | YES             |
@@ -38,15 +37,15 @@ thumbnails, gallery inclusion, and functional validation for each fragment.
 | - color-swatches                      | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
 | - confirmation-field                  | Core        | YES  | YES  | YES   | YES    | NO      | YES             |
 | - currency-input                      | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
-| - file-drop-zone                      | Best effort | ?    | ?    | YES   | ?      | NO      | ?               |
+| - file-drop-zone                      | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
 | - hidden-relationship                 | Core        | YES  | YES  | YES   | YES    | NO      | YES             |
 | - image-choice                        | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
 | - listbox-multiselect                 | Core        | YES  | YES  | YES   | YES    | NO      | YES             |
-| - otp-input                           | Best effort | ?    | ?    | YES   | ?      | NO      | ?               |
-| - password-strength                   | Best effort | ?    | ?    | YES   | ?      | NO      | ?               |
+| - otp-input                           | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
+| - password-strength                   | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
 | - range                               | Core        | YES  | YES  | YES   | YES    | NO      | YES             |
 | - segmented-numeric                   | Best effort | YES  | YES  | NO    | YES    | NO      | YES             |
-| - signature-pad                       | Best effort | ?    | ?    | YES   | ?      | NO      | ?               |
+| - signature-pad                       | Best effort | ?    | ?    | NO    | ?      | NO      | ?               |
 | - star-rating                         | Best effort | YES  | YES  | NO    | YES    | NO      | YES             |
 | - submit-button                       | Best effort | YES  | YES  | NO    | NO     | NO      | YES             |
 | - toggle-switch                       | Best effort | YES  | YES  | NO    | YES    | NO      | YES             |
@@ -78,7 +77,7 @@ thumbnails, gallery inclusion, and functional validation for each fragment.
 | **Header Components**                 | Best effort | YES  | YES  | PART  | PART   | YES     | YES             |
 | - customer-registration               | Best effort | YES  | YES  | DEPR  | DEPR   | NO      | YES             |
 | - linear-gradient-container           | Best effort | YES  | YES  | DEPR  | DEPR   | NO      | YES             |
-| - linear-gradient-container-(custom)  | Core        | YES  | YES  | YES   | YES    | NO      | YES             |
+| - linear-gradient-container-(custom)  | Best effort | YES  | YES  | NO    | YES    | NO      | YES             |
 | - login-and-user-menu                 | Core        | YES  | YES  | YES   | YES    | YES     | YES             |
 | - login-card                          | Best effort | YES  | YES  | DEPR  | DEPR   | NO      | YES             |
 | - logo                                | Best effort | YES  | YES  | NO    | YES    | YES     | YES             |
@@ -142,9 +141,9 @@ thumbnails, gallery inclusion, and functional validation for each fragment.
 | - responsive-menu                     | Best effort | YES  | YES  | NO    | NO     | NO      | YES             |
 | - responsive-side-menu                | Core        | YES  | YES  | YES   | NO     | NO      | YES             |
 | - zone-layout                         | Best effort | YES  | YES  | -     | -      | NO      | YES             |
-| **Tracker**                           | Core        | YES  | YES  | YES   | YES    | YES     | YES             |
+| **Tracker**                           | Best effort | YES  | YES  | PART  | YES    | YES     | YES             |
 | - tracker                             | Core        | YES  | YES  | YES   | YES    | YES     | YES             |
-| - tracker-step                        | Core        | YES  | YES  | YES   | YES    | YES     | YES             |
+| - tracker-step                        | Best effort | YES  | YES  | NO    | YES    | YES     | YES             |
 | **User Account**                      | Best effort | YES  | YES  | NO    | NO     | NO      | YES             |
 | - my-rights                           | Best effort | YES  | YES  | NO    | NO     | NO      | YES             |
 | - ping                                | Best effort | YES  | YES  | NO    | NO     | NO      | YES             |
@@ -167,6 +166,9 @@ all of its fragments are. The list of core fragments is kept in
 [`core-fragments.json`](./core-fragments.json), which drives the E2E scope and
 is checked by `scripts/tests/core-fragments.test.js`.
 
+- **Thumb is YES only for a committed, non-placeholder `thumbnail.png`.**
+  `*.png` is gitignored, so some thumbnails exist only in local checkouts;
+  those count as NO.
 - **Placeholder thumbnails count as NO.** 40 fragments use one of three shared
   placeholder images (MD5 hashes listed in `core-fragments.json`). Replacing a
   placeholder with a real thumbnail is the main step for promoting a
