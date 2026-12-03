@@ -36,10 +36,10 @@
   "license": "MIT",
   "dependencies": {
     "ajv": "^8.20.0",
-    "glob": "^13.0.6"
+    "glob": "^13.0.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
-    "prettier": "^3.9.6"
+    "@playwright/test": "^1.63.0",
+    "prettier": "^3.9.8"
   }
 }
