@@ -57,6 +57,9 @@ page.
     the new `verification.expectHidden` option, which checks that the
     fragment and its inputs are on the page without expecting them to be
     visible.
+- The **Tracker** E2E test placed an empty tracker, which has no size, so
+  it failed as hidden. The test page now fills it with three Tracker Step
+  fragments (complete, active, pending) and requires all three to render.
 - The `logo` header fragment failed to render (HTTP 500 when a page used it)
   when its link was enabled, which is the default, but no link URL was set:
   `configuration.linkUrl` was null in FreeMarker. Optional text and URL
