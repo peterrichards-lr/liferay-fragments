@@ -1,3 +1,13 @@
 {
-  "excludeFromGallery": true
+  "excludeFromGallery": true,
+  "verification": {
+    "expectHidden": true,
+    "requiredSelectors": [
+      {
+        "selector": "input[type=\"hidden\"]",
+        "minCount": 2,
+        "description": "The value and label hidden inputs are rendered"
+      }
+    ]
+  }
 }

@@ -66,6 +66,11 @@
       "description": "Per-fragment custom success criteria applied by fragments.spec.js after generic checks. Any failure here causes the Playwright test to report 'failed' and the gallery to show 🔴 Failed (Test).",
       "additionalProperties": false,
       "properties": {
+        "expectHidden": {
+          "type": "boolean",
+          "default": false,
+          "description": "The fragment is invisible by design (for example hidden form inputs). It must be on the page, but the visibility and minimum-height checks are skipped."
+        },
         "requiredSelectors": {
           "type": "array",
           "description": "CSS selectors that must be present and meet the minCount threshold for the test to pass",
