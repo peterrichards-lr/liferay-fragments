@@ -39,6 +39,11 @@ page.
 
 ### Fixed
 
+- The four core **Aura** fragments were missing from their E2E test pages.
+  The Aura collection carries `resources`, so it deploys to the Guest site,
+  and Liferay silently drops a Guest fragment placed on a page in another
+  site. The E2E setup now creates test pages for Guest-scoped collections in
+  the Guest site, and the teardown deletes them.
 - Three core fragments threw JavaScript errors in the hosted E2E run:
   - **Meter Reading** used a nested `<form>`, which browsers drop because
     the fragment sits inside the form container's own `<form>`. It now uses
