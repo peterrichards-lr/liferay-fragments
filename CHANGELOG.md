@@ -37,6 +37,14 @@ page.
   the run when no fragment collections are registered. `e2e-hosted.yml` gains
   a `liferay_tag` input.
 
+### Removed
+
+- The EC2-based E2E workflow (`e2e.yml`) and the remote-node support in
+  `test-runner.sh` (`--node`, SSH copy and SSH tunnel, EC2 power wake and
+  sleep). E2E runs only on GitHub-hosted runners with local LDM
+  (`e2e-hosted.yml`), which passed all 114 tests on `2026.q1.12-lts` and
+  `2026.q1.15-lts`.
+
 ### Fixed
 
 - The E2E collection seeder created the **Dynamic Collection Slider**'s

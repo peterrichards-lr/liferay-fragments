@@ -48,8 +48,9 @@ The automated testing process follows these steps when
      only runs on `workflow_dispatch` and `schedule`, never on pull requests.
      It reports peak memory and disk use in the run summary. The
      `liferay_tag` input pins a Liferay release (for example
-     `2026.q1.12-lts`) and `ldm_version` pins LDM. The EC2-based `e2e.yml` is
-     kept for manual runs while EC2 is retired.
+     `2026.q1.12-lts`) and `ldm_version` pins LDM. `test-runner.sh` runs
+     against a local LDM project only; remote LDM nodes (`--node`) are no
+     longer supported.
    - **Deploy Diagnostics**: Every run records, in `e2e-tests/diagnostics/`
      and the run summary, the LDM and Liferay versions, the extra OSGi
      modules in `osgi/modules` (LDM installs workaround bundles there), and

@@ -18,15 +18,6 @@ export PATH="$PATH:/c/Windows/System32"
 export PATH="$PATH:/c/Users/prichards/AppData/Local/Microsoft/WinGet/Packages/jqlang.jq_Microsoft.Winget.Source_8wekyb3d8bbwe"
 export PATH="$PATH:/c/Users/prichards/AppData/Local/Microsoft/WinGet/Links"
 
-# Compute target node. Empty means local; anything else is a remote LDM node
-# registered via `ldm target add`. Set by --node or LDM_NODE_TARGET secret/env.
-NODE_TARGET="${NODE_TARGET:-${LDM_NODE_TARGET:-${LDM_TARGET_NODE:-}}}"
-if [ "$NODE_TARGET" = "***" ] || [[ "$NODE_TARGET" == *"*"* ]]; then
-    NODE_TARGET="aws-1"
-fi
-export LDM_NODE_TARGET="$NODE_TARGET"
-export NODE_TARGET="$NODE_TARGET"
-
 # Wrapper function to enforce clean, color-free plain-text outputs for all LDM commands.
 ldm() {
     command ldm "$@"
@@ -41,193 +32,17 @@ ldm_project_field() {
 
 
 
-# ─── Remote node support (Issue #225) ────────────────────────────────────────
-# Populated by resolve_node_target() when --node names a remote LDM target.
-NODE_HOST=""
-NODE_USER=""
-NODE_KEY=""
-SSH_TUNNEL_PID=""
-
-# Read host/user/key for the requested target from LDM's own configuration.
-# `ldm target ls` renders a box-drawing table, and parsing that positionally is
-# what previously caused a silent failure (Issue #213), so read the structured
-# config instead.
-resolve_node_target() {
-    [ -z "$NODE_TARGET" ] && return 0
-    if [ "$NODE_TARGET" = "local" ]; then
-        NODE_TARGET=""
-        return 0
-    fi
-    if [ "$NODE_TARGET" = "***" ] || [[ "$NODE_TARGET" =~ \* ]]; then
-        NODE_TARGET="aws-1"
-    fi
-
-    # Trigger power wake FIRST (auto-downloads .node-power-config.json & resolves dynamic EC2 IP)
-    if [ -x "./scripts/node_power.sh" ]; then
-        echo "  -> Triggering power wake window for target node '$NODE_TARGET' (TTL: 2h)..."
-        ./scripts/node_power.sh wake "$NODE_TARGET" 2h || true
-    fi
-
-    if [ -f ".node-power-config.json" ]; then
-        NODE_HOST=$(python3 -c "import json; cfg=json.load(open('.node-power-config.json')); print(cfg.get('nodes',{}).get('$NODE_TARGET',{}).get('host',''))" 2>/dev/null || true)
-        NODE_USER=$(python3 -c "import json; cfg=json.load(open('.node-power-config.json')); print(cfg.get('nodes',{}).get('$NODE_TARGET',{}).get('user','ldm-automation'))" 2>/dev/null || true)
-    fi
-
-    if [ -z "$NODE_HOST" ] || [ -z "$NODE_USER" ]; then
-        echo "[ERROR] Target '$NODE_TARGET' has no host/user recorded."
-        exit 1
-    fi
-
-    mkdir -p "$HOME/.ssh"
-    chmod 700 "$HOME/.ssh"
-    cat << 'EOF' > "$HOME/.ssh/config"
-Host *
-    StrictHostKeyChecking no
-    UserKnownHostsFile /dev/null
-    GlobalKnownHostsFile /dev/null
-    ServerAliveInterval 15
-    ServerAliveCountMax 10
-    LogLevel ERROR
-EOF
-    chmod 600 "$HOME/.ssh/config"
-
-    echo "  -> Pre-flight verifying SSH and Docker daemon on ${NODE_USER}@${NODE_HOST}..."
-    node_ssh "docker --version" || true
-
-    echo "  -> Auto-registering LDM target '$NODE_TARGET' (${NODE_USER}@${NODE_HOST})..."
-    if [ -f "$HOME/.ssh/id_rsa" ]; then
-        command ldm target add "$NODE_TARGET" --host "$NODE_HOST" --user "$NODE_USER" --key "$HOME/.ssh/id_rsa" --overwrite > /dev/null 2>&1 || true
-    else
-        command ldm target add "$NODE_TARGET" --host "$NODE_HOST" --user "$NODE_USER" --overwrite > /dev/null 2>&1 || true
-    fi
-    command ldm target use "$NODE_TARGET" > /dev/null 2>&1 || true
-}
-
-node_ssh_opts() {
-    local opts="-o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=10 -o StrictHostKeyChecking=accept-new"
-    if [ -f "$HOME/.ssh/id_rsa" ]; then
-        opts="$opts -i $HOME/.ssh/id_rsa"
-    elif [ -n "$NODE_KEY" ] && [ -f "$NODE_KEY" ]; then
-        opts="$opts -i $NODE_KEY"
-    fi
-    echo "$opts"
-}
-
-node_ssh() {
-    # shellcheck disable=SC2046
-    ssh $(node_ssh_opts) "${NODE_USER}@${NODE_HOST}" "$@"
-}
-
-# Resolve the directory the container actually mounts at /mnt/liferay/deploy.
-#
-# Deliberately asks the container rather than assuming a path. LDM currently
-# writes the orchestrating host's paths into a remote project's compose file, so
-# the deploy directory on the node is not where a remote project directory would
-# suggest. Reading the live mount is correct both now and once that is fixed.
-resolve_remote_deploy_dir() {
-    local dir
-    dir=$(node_ssh "docker inspect $PROJECT_NAME --format '{{range .Mounts}}{{if eq .Destination \"/mnt/liferay/deploy\"}}{{.Source}}{{end}}{{end}}'" 2>/dev/null | tr -d '\r')
-    if [ -z "$dir" ]; then
-        echo "[ERROR] Could not resolve the deploy mount for '$PROJECT_NAME' on '$NODE_TARGET'." >&2
-        echo "        Is the container running there? Try: ldm --node $NODE_TARGET list" >&2
-        exit 1
-    fi
-    echo "$dir"
-}
-
-# Place one artefact where Liferay's auto-deploy scanner will consume it, on
-# whichever host the container runs. Staged as .tmp then renamed so the scanner
-# never observes a partial file.
+# Place one artefact where Liferay's auto-deploy scanner will consume it.
+# Staged as .tmp then renamed so the scanner never observes a partial file.
 deploy_artifact() {
     local src="$1" name="$2"
-    if [ -n "$NODE_TARGET" ]; then
-        # shellcheck disable=SC2046
-        scp $(node_ssh_opts) -q "$src" "${NODE_USER}@${NODE_HOST}:${REMOTE_DEPLOY_DIR}/${name}.tmp"
-        node_ssh "mv '${REMOTE_DEPLOY_DIR}/${name}.tmp' '${REMOTE_DEPLOY_DIR}/${name}'"
-    else
-        cp "$src" "$PROJECT_PATH/deploy/${name}.tmp"
-        # Liferay's AutoDeployScanner skips any file it cannot write ("Unable to
-        # write <file>"). On a Linux runner the copy is owned by the runner
-        # (uid 1001, mode 644) while Liferay runs as uid 1000, so every ZIP sat
-        # in deploy/ untouched. Make it writable for the container user.
-        chmod 666 "$PROJECT_PATH/deploy/${name}.tmp"
-        mv "$PROJECT_PATH/deploy/${name}.tmp" "$PROJECT_PATH/deploy/${name}"
-    fi
-}
-
-# Forward the container's port to this machine so Playwright can drive Liferay at
-# the host it believes it is serving. Liferay's virtual host is configured for
-# localhost, so reaching it by public IP invites redirect and CSRF mismatches;
-# tunnelling also keeps the web port closed in the security group.
-# Local end of the tunnel. Deliberately not reused from $PORT: another tunnel,
-# a local Liferay, or a published container port may already hold it, in which
-# case `ssh -L` fails to bind while still backgrounding — and BASE_URL would then
-# point at whatever else is listening. Testing the wrong instance is worse than
-# not running, so bind a port we know is free and address that.
-TUNNEL_LOCAL_PORT=""
-
-find_free_local_port() {
-    local candidate=$1
-    local limit=$((candidate + 50))
-    while [ "$candidate" -lt "$limit" ]; do
-        if ! lsof -nP -iTCP:"$candidate" -sTCP:LISTEN > /dev/null 2>&1; then
-            echo "$candidate"
-            return 0
-        fi
-        candidate=$((candidate + 1))
-    done
-    return 1
-}
-
-start_node_tunnel() {
-    [ -z "$NODE_TARGET" ] && return 0
-    [ -n "$SSH_TUNNEL_PID" ] && return 0
-
-    TUNNEL_LOCAL_PORT=$(find_free_local_port "$PORT") || {
-        echo "[ERROR] No free local port found in ${PORT}-$((PORT + 50)) for the SSH tunnel."
-        exit 1
-    }
-    if [ "$TUNNEL_LOCAL_PORT" != "$PORT" ]; then
-        echo "  -> Local port ${PORT} is in use; tunnelling on ${TUNNEL_LOCAL_PORT} instead."
-    fi
-
-    # shellcheck disable=SC2046
-    ssh $(node_ssh_opts) -f -N -L "${TUNNEL_LOCAL_PORT}:localhost:${PORT}" "${NODE_USER}@${NODE_HOST}" || {
-        echo "[ERROR] Could not open SSH tunnel to ${NODE_USER}@${NODE_HOST}:${PORT}."
-        exit 1
-    }
-    SSH_TUNNEL_PID=$(pgrep -f "ssh.*-L ${TUNNEL_LOCAL_PORT}:localhost:${PORT}.*${NODE_HOST}" | head -1)
-    echo "  -> Opened SSH tunnel (pid ${SSH_TUNNEL_PID:-unknown}): localhost:${TUNNEL_LOCAL_PORT} -> ${NODE_HOST}:${PORT}"
-}
-
-verify_node_tunnel() {
-    [ -z "$NODE_TARGET" ] && return 0
-
-    echo "  -> Polling remote Liferay readiness over SSH tunnel (localhost:${TUNNEL_LOCAL_PORT})..."
-    local elapsed=0 timeout=900 code=000 api_code=000
-    while [ $elapsed -lt $timeout ]; do
-        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:${TUNNEL_LOCAL_PORT}/" || echo 000)
-        api_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://localhost:${TUNNEL_LOCAL_PORT}/o/headless-delivery/v1.0/openapi.json" || echo 000)
-        if [ "$code" = "200" ] || [ "$code" = "302" ]; then
-            if [ "$api_code" = "200" ] || [ "$api_code" = "403" ] || [ "$api_code" = "302" ]; then
-                echo "  -> SSH tunnel & Headless APIs verified: localhost:${TUNNEL_LOCAL_PORT} -> ${NODE_HOST}:${PORT} (HTTP ${code}, API ${api_code})"
-                return 0
-            fi
-        fi
-        sleep 5
-        elapsed=$((elapsed + 5))
-    done
-
-    echo "[ERROR] SSH tunnel opened but Liferay did not answer through it after ${timeout}s (HTTP ${code}, API ${api_code})."
-    stop_node_tunnel
-    exit 1
-}
-
-stop_node_tunnel() {
-    if [ -n "$SSH_TUNNEL_PID" ]; then
-        kill "$SSH_TUNNEL_PID" 2>/dev/null && echo "  -> Closed SSH tunnel (pid $SSH_TUNNEL_PID)"
-        SSH_TUNNEL_PID=""
-    fi
+    cp "$src" "$PROJECT_PATH/deploy/${name}.tmp"
+    # Liferay's AutoDeployScanner skips any file it cannot write ("Unable to
+    # write <file>"). On a Linux runner the copy is owned by the runner
+    # (uid 1001, mode 644) while Liferay runs as uid 1000, so every ZIP sat
+    # in deploy/ untouched. Make it writable for the container user.
+    chmod 666 "$PROJECT_PATH/deploy/${name}.tmp"
+    mv "$PROJECT_PATH/deploy/${name}.tmp" "$PROJECT_PATH/deploy/${name}"
 }
 
 # Estimate variables (ballpark seconds)
@@ -348,7 +163,6 @@ matches_filter() {
 DIAG_DIR="e2e-tests/diagnostics"
 DIAG_LOGS_DONE=false
 run_diagnostics() {
-    [ -z "$NODE_TARGET" ] || return 0
     docker inspect "$PROJECT_NAME" > /dev/null 2>&1 || return 0
     ./scripts/e2e-diagnostics.sh "$@" || true
 }
@@ -357,7 +171,6 @@ cleanup() {
     echo ""
     echo "======================================================"
     if [ "$KEEP_ALIVE" = true ]; then
-        stop_node_tunnel
         echo " [KEEP ALIVE] Skipping environment teardown."
         echo " Liferay is still running at $BASE_URL"
         if [ -n "$PROJECT_PATH" ]; then
@@ -371,11 +184,6 @@ cleanup() {
         echo " Tearing down Liferay Docker Manager project..."
         log_command "ldm rm \"$PROJECT_NAME\" -y --delete"
         ldm rm "$PROJECT_NAME" -y --delete > /dev/null 2>&1 || true
-        stop_node_tunnel
-        if [ -n "$NODE_TARGET" ] && [ -x "./scripts/node_power.sh" ]; then
-            echo " Returning target node '$NODE_TARGET' to power sleep..."
-            ./scripts/node_power.sh sleep "$NODE_TARGET" || true
-        fi
         echo " Cleanup complete."
     fi
     echo "======================================================"
@@ -460,8 +268,9 @@ while [[ "$#" -gt 0 ]]; do
             SKIP_DEPLOY=true
             ;;
         -n|--node)
-            NODE_TARGET="$2"
-            shift
+            echo "Error: --node is no longer supported. E2E runs on a local LDM"
+            echo "       project only (the remote EC2 nodes were retired)."
+            exit 1
             ;;
         -f|--filter)
             FILTER_PATTERN="$2"
@@ -480,9 +289,6 @@ while [[ "$#" -gt 0 ]]; do
             echo "  -k, --keep-alive       Do not tear down environment on exit/completion"
             echo "  -p, --project <name>   Use an existing LDM project"
             echo "  -s, --skip-deploy      Skip fragment ZIP compilation and deployment"
-            echo "  -n, --node <target>    Run against a remote LDM compute node (see 'ldm target ls')."
-            echo "                         Fragment ZIPs are copied to the node over SSH and the"
-            echo "                         Liferay port is tunnelled to localhost for Playwright."
             echo "  -f, --filter <pattern> Filter tests and page creation to matching fragments/collections"
             echo "  --feature <flags>      Additional feature flags to enable (space-separated)"
             echo "  -h, --help             Show this help screen"
@@ -494,9 +300,6 @@ while [[ "$#" -gt 0 ]]; do
     esac
     shift
 done
-
-# Resolve the requested compute node before anything talks to LDM or Docker.
-resolve_node_target
 
 # Recalculate building estimate based on actual parameters
 if [ "$EXISTING_PROJECT" = true ]; then
@@ -766,9 +569,6 @@ if [ "$EXISTING_PROJECT" = true ]; then
     else
         echo "  -> Project '$PROJECT_NAME' is $STATUS."
     fi
-    if [ -n "$NODE_TARGET" ]; then
-        start_node_tunnel
-    fi
     echo "  -> Skipping LDM run (using existing project $PROJECT_NAME)..."
 else
     echo "  -> Starting LDM project '$PROJECT_NAME' with $TAG_FLAG $LIFERAY_TAG on port $PORT..."
@@ -776,16 +576,12 @@ else
     if [ ${#FEATURES[@]} -gt 0 ]; then
         FEATURE_ARGS="--feature ${FEATURES[*]}"
     fi
-    REMOTE_WAIT_FLAG=""
-    if [ -n "$NODE_TARGET" ]; then
-        REMOTE_WAIT_FLAG="--no-wait"
-    fi
     # Increase CodeCache and Memory to prevent JIT stalls.
     # --clean-state: wipe OSGi state volume before boot to prevent stale lock files.
     # --internal-state: use anonymous Docker volume for OSGi state.
     # --fix-permissions: fix root:root ownership on bind-mount dirs. Requires LDM >= 2.15.22-pre.25.
-    log_command "ldm run \"$PROJECT_NAME\" \"$TAG_FLAG\" \"$LIFERAY_TAG\" --port \"$PORT\" --non-interactive --no-captcha --fast-login --sidecar --db postgresql --internal-state $REMOTE_WAIT_FLAG $LDM_VERBOSE $FEATURE_ARGS --jvm-args \"-Xms2g -Xmx4g -XX:ReservedCodeCacheSize=512m\""
-    if ! ldm run "$PROJECT_NAME" "$TAG_FLAG" "$LIFERAY_TAG" --port "$PORT" --non-interactive --no-captcha --fast-login --sidecar --db postgresql --internal-state $REMOTE_WAIT_FLAG $LDM_VERBOSE $FEATURE_ARGS --jvm-args "-Xms2g -Xmx4g -XX:ReservedCodeCacheSize=512m" > ldm_startup.log 2>&1; then
+    log_command "ldm run \"$PROJECT_NAME\" \"$TAG_FLAG\" \"$LIFERAY_TAG\" --port \"$PORT\" --non-interactive --no-captcha --fast-login --sidecar --db postgresql --internal-state $LDM_VERBOSE $FEATURE_ARGS --jvm-args \"-Xms2g -Xmx4g -XX:ReservedCodeCacheSize=512m\""
+    if ! ldm run "$PROJECT_NAME" "$TAG_FLAG" "$LIFERAY_TAG" --port "$PORT" --non-interactive --no-captcha --fast-login --sidecar --db postgresql --internal-state $LDM_VERBOSE $FEATURE_ARGS --jvm-args "-Xms2g -Xmx4g -XX:ReservedCodeCacheSize=512m" > ldm_startup.log 2>&1; then
         echo "Error: LDM failed to start the environment."
         echo "=================== LDM STARTUP LOG ==================="
         cat ldm_startup.log 2>/dev/null || true
@@ -799,9 +595,6 @@ $(tail -n 5 ldm_startup.log)
 \`\`\`
 EOF
         exit 1
-    fi
-    if [ -n "$NODE_TARGET" ]; then
-        start_node_tunnel
     fi
 fi
 
@@ -826,7 +619,7 @@ echo "  -> LDM Project Path: $PROJECT_PATH"
 # remote node, so the registry cannot be trusted for this. Container visibility
 # to the local Docker daemon is reliable: LDM creates a local project directory
 # either way, but the container itself only appears here when it is local.
-if [ -z "$NODE_TARGET" ] && [ "$SKIP_DEPLOY" != true ] && ! docker inspect "$PROJECT_NAME" > /dev/null 2>&1; then
+if [ "$SKIP_DEPLOY" != true ] && ! docker inspect "$PROJECT_NAME" > /dev/null 2>&1; then
     echo ""
     echo "[ERROR] Container '$PROJECT_NAME' is not visible to the local Docker"
     echo "        daemon, so it is running on a remote LDM node."
@@ -840,16 +633,13 @@ if [ -z "$NODE_TARGET" ] && [ "$SKIP_DEPLOY" != true ] && ! docker inspect "$PRO
     echo "        the page', which is indistinguishable from a real rendering"
     echo "        fault (see #187)."
     echo ""
-    echo "        Remote nodes are not supported yet (Issue #225). To use one,"
-    echo "        place the ZIPs in the deploy directory bind-mounted into the"
-    echo "        container on that host, then re-run with --skip-deploy."
+    echo "        Remote LDM nodes are not supported. To use one, place the ZIPs"
+    echo "        in the deploy directory bind-mounted into the container on"
+    echo "        that host, then re-run with --skip-deploy."
     exit 1
 fi
 
-if [ -n "$NODE_TARGET" ]; then
-    REMOTE_DEPLOY_DIR=$(resolve_remote_deploy_dir)
-    echo "  -> Remote deploy directory: ${NODE_TARGET}:${REMOTE_DEPLOY_DIR}"
-elif [ ! -d "$PROJECT_PATH/deploy" ]; then
+if [ ! -d "$PROJECT_PATH/deploy" ]; then
     echo ""
     echo "[ERROR] '$PROJECT_PATH/deploy' is not a directory on this machine, so"
     echo "        fragment ZIPs cannot be placed where Liferay will find them."
@@ -875,27 +665,21 @@ log_command "ldm wait \"$PROJECT_NAME\" -d --stream-status"
 # therefore be declared ready and the suite would run against it, producing a
 # full set of misleading fragment failures indistinguishable from a real defect.
 # Verified: `curl -s -I` on a nonexistent path exits 0.
-if [ -n "$NODE_TARGET" ]; then
-    echo "  -> Waiting for Liferay container readiness via LDM on '$NODE_TARGET'..."
-    command ldm wait "$PROJECT_NAME" -d --stream-status || true
-    verify_node_tunnel
-elif [ "$(ldm_project_field "$PROJECT_NAME" '.http_ready // false')" = "true" ]; then
+if [ "$(ldm_project_field "$PROJECT_NAME" '.http_ready // false')" = "true" ]; then
     echo "  -> Liferay already reports ready (LDM http_ready)."
 elif ! ldm wait "$PROJECT_NAME" -d --stream-status; then
     echo "Error: Liferay did not start within the expected time or failed readiness checks."
     exit 1
 fi
 
-# Confirm readiness for local instances after waiting
-if [ -z "$NODE_TARGET" ]; then
-    HTTP_READY=$(ldm_project_field "$PROJECT_NAME" '.http_ready // false')
-    if [ "$HTTP_READY" != "true" ]; then
-        HTTP_STATUS=$(ldm_project_field "$PROJECT_NAME" '.http_status // empty')
-        echo "Error: Liferay is not serving HTTP for '$PROJECT_NAME' (http_status: ${HTTP_STATUS:-unknown})."
-        echo "       Refusing to run the suite against an unresponsive instance — every"
-        echo "       fragment test would fail in a way that looks like a rendering fault."
-        exit 1
-    fi
+# Confirm readiness after waiting
+HTTP_READY=$(ldm_project_field "$PROJECT_NAME" '.http_ready // false')
+if [ "$HTTP_READY" != "true" ]; then
+    HTTP_STATUS=$(ldm_project_field "$PROJECT_NAME" '.http_status // empty')
+    echo "Error: Liferay is not serving HTTP for '$PROJECT_NAME' (http_status: ${HTTP_STATUS:-unknown})."
+    echo "       Refusing to run the suite against an unresponsive instance — every"
+    echo "       fragment test would fail in a way that looks like a rendering fault."
+    exit 1
 fi
 echo "  -> Liferay is up and serving at $BASE_URL!"
 
@@ -1108,13 +892,6 @@ fi
 echo ""
 echo "Executing Playwright Test Suite..."
 write_signal "TESTING" "$EST_TESTING"
-# With a remote node, Playwright still runs here. Tunnel the port and address
-# Liferay as localhost so its configured virtual host matches (Issue #225).
-if [ -n "$NODE_TARGET" ]; then
-    verify_node_tunnel
-    BASE_URL="http://localhost:${TUNNEL_LOCAL_PORT}"
-    echo "  -> BASE_URL rewritten for tunnel: $BASE_URL"
-fi
 export BASE_URL="$BASE_URL"
 export LIFERAY_VERSION="$REALISED_VERSION"
 export PW_TEST_SCREENSHOT_NO_FONTS_READY=1
