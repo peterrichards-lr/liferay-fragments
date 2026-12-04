@@ -69,7 +69,10 @@ if (window[SINGLETON_KEY]) {
     },
   };
 
-  const form = meterReadingContainer.querySelector('form');
+  // Not a <form>: this is a form-input fragment, so it sits inside the form
+  // container's <form>, and browsers drop a nested <form> element.
+  const form = meterReadingContainer.querySelector('.meter-reading-form');
+  const submitButton = form.querySelector('.meter-reading-submit');
 
   const dateOfReading = form.querySelector('input.date');
 
@@ -214,14 +217,18 @@ if (window[SINGLETON_KEY]) {
   }
 
   if (digits && digitCount > 0) {
-    form.addEventListener('reset', (event) => {
-      const firstDigit = digits[0];
-      firstDigit.focus();
+    const resetReading = () => {
+      for (let i = 0; i < digitCount; i++) {
+        digits[i].value = '';
+      }
+      if (dateOfReading) {
+        dateOfReading.valueAsDate = new Date();
+      }
+      digits[0].focus();
       resetStatus();
-    });
+    };
 
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
+    const submitReading = () => {
       const integerDigitCount = configuration.integerDigitCount;
       let readingStr = '';
       for (let i = 0; i < digitCount; i++) {
@@ -235,8 +242,21 @@ if (window[SINGLETON_KEY]) {
         : parseFloat(readingStr);
       const readingDate = dateOfReading.valueAsDate;
       if (readingCallback) {
-        form.reset();
+        resetReading();
         readingCallback(readingDate, reading);
+      }
+    };
+
+    submitButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      submitReading();
+    });
+
+    // Enter would otherwise submit the surrounding Liferay form.
+    form.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitReading();
       }
     });
 

@@ -19,7 +19,17 @@ const initHeroVideo = () => {
   const videoJson = configuration.video;
   if (!videoJson) return;
 
-  const videoSelectorConfg = JSON.parse(videoJson);
+  // Liferay passes the video selector value as an object in current versions
+  // and as a JSON string in older ones.
+  let videoSelectorConfg = videoJson;
+  if (typeof videoJson === 'string') {
+    try {
+      videoSelectorConfg = JSON.parse(videoJson);
+    } catch (error) {
+      console.error('[Banner Video] Invalid video configuration', error);
+      return;
+    }
+  }
   const videoSource = getVideoSource(videoSelectorConfg);
   const video = fragmentElement.querySelector('.myvid');
 

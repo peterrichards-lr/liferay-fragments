@@ -36,7 +36,7 @@
 			${htmlUtil.escape(input.label)} [#if input.required][@clay["icon"] className="reference-mark" symbol="asterisk" /][/#if]
 		</label>
 
-        <form>
+        <div class="meter-reading-form">
             <div class="reading meter-container d-flex">
                 <div class="integer-group d-flex">
                     [#list 1..totalDigits as i]
@@ -95,9 +95,9 @@
 
             <div class="control mt-3">
                 <span class="status"></span>
-                <button class="btn btn-${(configuration.buttonSize)!'nm'} btn-${(configuration.buttonType)!'primary'}" type="submit">[@liferay.language key="lfr.meter-reading.submit-reading" /]</button>
+                <button class="btn btn-${(configuration.buttonSize)!'nm'} btn-${(configuration.buttonType)!'primary'} meter-reading-submit" type="button">[@liferay.language key="lfr.meter-reading.submit-reading" /]</button>
             </div>
-        </form>
+        </div>
 
 		[#if input.errorMessage?has_content]
 			<p class="font-weight-semi-bold mt-1 text-danger">
