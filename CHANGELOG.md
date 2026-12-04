@@ -48,6 +48,15 @@ page.
     Liferay passes as an object. It now accepts an object or a JSON string.
   - **Dynamic Collection Slider** had a stray closing brace (a syntax error),
     so it never loaded its collection items.
+- Two core E2E tests failed because their fragment is hidden until
+  configured or by design, not because the fragment was broken:
+  - **Conditional Content** shows an outcome only when its outcome value
+    matches. The test page now sets the value to `approved` and checks that
+    the approved content renders.
+  - **Hidden Relationship** renders only hidden inputs. Its test now sets
+    the new `verification.expectHidden` option, which checks that the
+    fragment and its inputs are on the page without expecting them to be
+    visible.
 - The `logo` header fragment failed to render (HTTP 500 when a page used it)
   when its link was enabled, which is the default, but no link URL was set:
   `configuration.linkUrl` was null in FreeMarker. Optional text and URL

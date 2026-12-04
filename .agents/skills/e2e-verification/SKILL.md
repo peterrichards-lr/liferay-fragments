@@ -25,6 +25,7 @@ description: >
 > **TRIGGER**: Before running `test-runner.sh` or any Playwright test command.
 >
 > **MANDATORY**: Execute the following command NOW:
+>
 > ```bash
 > ldm list
 > ```
@@ -51,13 +52,13 @@ inspection). Omit it for fully automated teardown.
 
 Common flags:
 
-| Flag | Description |
-|---|---|
-| `-p <name>` | LDM project name (default: `e2e-test-env`) |
-| `-k` | Keep instance alive after tests |
-| `-s` | Skip fragment ZIP deployment (use existing deployed fragments) |
-| `-v` | Verbose output |
-| `-g <pattern>` | Run only tests matching the grep pattern |
+| Flag           | Description                                                    |
+| -------------- | -------------------------------------------------------------- |
+| `-p <name>`    | LDM project name (default: `e2e-test-env`)                     |
+| `-k`           | Keep instance alive after tests                                |
+| `-s`           | Skip fragment ZIP deployment (use existing deployed fragments) |
+| `-v`           | Verbose output                                                 |
+| `-g <pattern>` | Run only tests matching the grep pattern                       |
 
 ## 2. Targeted Fragment Runs
 
@@ -108,15 +109,15 @@ visual pixel analysis (`visual-analysis.json`), and the screenshot file.
 
 Status priority (highest wins):
 
-| Icon | Label | Source | Meaning |
-|---|---|---|---|
-| 🔴 | **Failed (Test)** | `playwright-results.json` | Playwright test threw an assertion error. The first line of the error message is shown inline. |
-| 🔴 | **Failed (404 Page)** | HTML snapshot / file size | Page returned 404 or the file size matches a known Liferay 404 page. |
-| ⚠️ | **Blank/Solid Color** | `visual-analysis.json` | Pixel analysis detected a blank or solid-colour image. |
-| ❌ | **Diff %** | `visual-analysis.json` | Snapshot differs from baseline by more than 1%. Diff image linked. |
-| 🟢 | **Passed** | `playwright-results.json` | Playwright test passed. |
-| ⏭️ | **Skipped** | `playwright-results.json` | Test was skipped (`excludeFromGallery: true`). |
-| ⚠️ | **Unverified** | Fallback | Results file exists but no entry for this fragment/viewport, or no PNG file found. |
+| Icon | Label                 | Source                    | Meaning                                                                                        |
+| ---- | --------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| 🔴   | **Failed (Test)**     | `playwright-results.json` | Playwright test threw an assertion error. The first line of the error message is shown inline. |
+| 🔴   | **Failed (404 Page)** | HTML snapshot / file size | Page returned 404 or the file size matches a known Liferay 404 page.                           |
+| ⚠️   | **Blank/Solid Color** | `visual-analysis.json`    | Pixel analysis detected a blank or solid-colour image.                                         |
+| ❌   | **Diff %**            | `visual-analysis.json`    | Snapshot differs from baseline by more than 1%. Diff image linked.                             |
+| 🟢   | **Passed**            | `playwright-results.json` | Playwright test passed.                                                                        |
+| ⏭️   | **Skipped**           | `playwright-results.json` | Test was skipped (`excludeFromGallery: true`).                                                 |
+| ⚠️   | **Unverified**        | Fallback                  | Results file exists but no entry for this fragment/viewport, or no PNG file found.             |
 
 > [!NOTE]
 > If `playwright-results.json` is absent (e.g. gallery regenerated manually),
@@ -146,6 +147,7 @@ configuration. (Selector: .c-empty-state found N element(s) inside fragment)
 ```
 
 **Affected fragments** (use `renderEmptyState` internally):
+
 - `dynamic-collection-slider` — "Collection is Empty"
 - `activity-heatmap` — empty heatmap grid
 - `dynamic-object-gallery` — empty gallery grid
@@ -153,6 +155,7 @@ configuration. (Selector: .c-empty-state found N element(s) inside fragment)
 - `object-linked-chart` — empty chart
 
 **When a fragment fails with this error**, investigate:
+
 1. Was the collection/object seeded in `global-setup.js`? Check `test-data.json`.
 2. Does the collection have Guest view permissions? Check `addGuestPermissions`.
 3. Is the SAP policy allowing the content-set-elements endpoint for Guest access?
@@ -164,15 +167,15 @@ configuration. (Selector: .c-empty-state found N element(s) inside fragment)
 signals. No signal is silently swallowed. The screenshot is always taken — even
 when failures exist — so the gallery captures the broken state as evidence.
 
-| Signal | Previously | Now |
-|---|---|---|
-| HTTP 4xx/5xx on navigation | `throw` immediately (no screenshot) | `failures.push()` → screenshot taken |
-| `console.error` (any) | Only TypeError/ReferenceError failed | ALL console errors accumulate |
-| `pageerror` (JS exception) | Only TypeError/ReferenceError failed | ALL JS exceptions accumulate |
-| Loading spinner stuck | `throw` → swallowed by catch | `failures.push()` |
-| Empty state visible | `throw` → swallowed by catch | `failures.push()` |
-| Height ≤ 10px | `throw` → swallowed by catch | `failures.push()` |
-| Custom verification block | not checked | `failures.push()` for each failure |
+| Signal                     | Previously                           | Now                                  |
+| -------------------------- | ------------------------------------ | ------------------------------------ |
+| HTTP 4xx/5xx on navigation | `throw` immediately (no screenshot)  | `failures.push()` → screenshot taken |
+| `console.error` (any)      | Only TypeError/ReferenceError failed | ALL console errors accumulate        |
+| `pageerror` (JS exception) | Only TypeError/ReferenceError failed | ALL JS exceptions accumulate         |
+| Loading spinner stuck      | `throw` → swallowed by catch         | `failures.push()`                    |
+| Empty state visible        | `throw` → swallowed by catch         | `failures.push()`                    |
+| Height ≤ 10px              | `throw` → swallowed by catch         | `failures.push()`                    |
+| Custom verification block  | not checked                          | `failures.push()` for each failure   |
 
 A single `throw` at the end reports the complete list. Playwright marks the
 test as `failed` with all failures enumerated, and the gallery shows:
@@ -211,13 +214,14 @@ to `generated-test-pages.json` by `global-setup.js` and applied by
 }
 ```
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `requiredSelectors[].selector` | `string` | ✅ | CSS selector scoped to the fragment element |
-| `requiredSelectors[].minCount` | `integer` | ❌ (default: 1) | Minimum matching elements required |
-| `requiredSelectors[].description` | `string` | ✅ | Shown in failure output and gallery tooltip |
-| `forbiddenSelectors[].selector` | `string` | ✅ | CSS selector that must not be visible |
-| `forbiddenSelectors[].description` | `string` | ✅ | Shown in failure output and gallery tooltip |
+| Field                              | Type      | Required            | Description                                                                                                                        |
+| ---------------------------------- | --------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `expectHidden`                     | `boolean` | ❌ (default: false) | Fragment is invisible by design (e.g. hidden inputs): it must be on the page, but visibility and minimum-height checks are skipped |
+| `requiredSelectors[].selector`     | `string`  | ✅                  | CSS selector scoped to the fragment element                                                                                        |
+| `requiredSelectors[].minCount`     | `integer` | ❌ (default: 1)     | Minimum matching elements required                                                                                                 |
+| `requiredSelectors[].description`  | `string`  | ✅                  | Shown in failure output and gallery tooltip                                                                                        |
+| `forbiddenSelectors[].selector`    | `string`  | ✅                  | CSS selector that must not be visible                                                                                              |
+| `forbiddenSelectors[].description` | `string`  | ✅                  | Shown in failure output and gallery tooltip                                                                                        |
 
 The schema is validated by the linter (`scripts/lint-fragments.js` via
 `schemas/test-data.schema.json`) at commit time — malformed `verification`
@@ -225,13 +229,13 @@ blocks are caught before the E2E suite runs.
 
 ### Fragments with verification blocks
 
-| Fragment | Required | Forbidden |
-|---|---|---|
+| Fragment                    | Required            | Forbidden                     |
+| --------------------------- | ------------------- | ----------------------------- |
 | `dynamic-collection-slider` | `.slider-slide` ≥ 1 | `[id^='error-']:not(.d-none)` |
-| `dynamic-object-gallery` | `.gallery-item` ≥ 1 | — |
-| `activity-heatmap` | `.heatmap-cell` ≥ 7 | — |
-| `meta-object-table` | `tbody tr` ≥ 1 | — |
-| `object-linked-chart` | `canvas` ≥ 1 | — |
+| `dynamic-object-gallery`    | `.gallery-item` ≥ 1 | —                             |
+| `activity-heatmap`          | `.heatmap-cell` ≥ 7 | —                             |
+| `meta-object-table`         | `tbody tr` ≥ 1      | —                             |
+| `object-linked-chart`       | `canvas` ≥ 1        | —                             |
 
 ## 5. ⚠️ Known Platform Blocker — LPD-91054
 

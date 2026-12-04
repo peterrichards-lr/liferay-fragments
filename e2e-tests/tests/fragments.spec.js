@@ -191,8 +191,18 @@ test.describe('Responsive Fragment Rendering', () => {
         // All checks accumulate to failures[]. We do NOT throw early so that
         // every failure is reported and the screenshot is still captured.
 
-        await expect(fragmentElement).toBeVisible({ timeout: 5000 });
-        await fragmentElement.scrollIntoViewIfNeeded();
+        // Fragments that are invisible by design (hidden form inputs) declare
+        // verification.expectHidden in test-data.json: they must be on the
+        // page, but are not expected to be visible or to have height.
+        const expectHidden = !!(
+          pageInfo.verification && pageInfo.verification.expectHidden
+        );
+        if (expectHidden) {
+          await expect(fragmentElement).toBeAttached({ timeout: 5000 });
+        } else {
+          await expect(fragmentElement).toBeVisible({ timeout: 5000 });
+          await fragmentElement.scrollIntoViewIfNeeded();
+        }
 
         // Loading spinners — wait for them to disappear
         const loaders = fragmentElement.locator(
@@ -290,8 +300,8 @@ test.describe('Responsive Fragment Rendering', () => {
         }
 
         // Generic: bounding box height
-        const box = await fragmentElement.boundingBox();
-        if (!box || box.height <= 10) {
+        const box = expectHidden ? null : await fragmentElement.boundingBox();
+        if (!expectHidden && (!box || box.height <= 10)) {
           failures.push(
             `Fragment '${pageInfo.fragmentName}' rendered with insufficient height (${
               box ? box.height : 0
@@ -305,6 +315,7 @@ test.describe('Responsive Fragment Rendering', () => {
         // global-setup.js. Generic checks above are always applied in addition.
         //
         // Schema:
+        //   verification.expectHidden: true (on the page but not visible)
         //   verification.requiredSelectors: [{ selector, minCount, description }]
         //   verification.forbiddenSelectors: [{ selector, description }]
         const verification = pageInfo.verification;
