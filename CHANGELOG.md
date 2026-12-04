@@ -39,6 +39,15 @@ page.
 
 ### Fixed
 
+- Three core fragments threw JavaScript errors in the hosted E2E run:
+  - **Meter Reading** used a nested `<form>`, which browsers drop because
+    the fragment sits inside the form container's own `<form>`. It now uses
+    a `<div>` and handles the submit button and Enter key itself, so a
+    reading never submits the surrounding Liferay form.
+  - **Banner Video** called `JSON.parse` on the video setting, which current
+    Liferay passes as an object. It now accepts an object or a JSON string.
+  - **Dynamic Collection Slider** had a stray closing brace (a syntax error),
+    so it never loaded its collection items.
 - The `logo` header fragment failed to render (HTTP 500 when a page used it)
   when its link was enabled, which is the default, but no link URL was set:
   `configuration.linkUrl` was null in FreeMarker. Optional text and URL

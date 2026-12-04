@@ -310,7 +310,6 @@ const initSlider = () => {
         }
         setupSliderUI();
       });
-  }
   } else {
     // Check config warning for non-view or empty collections
     if (initialSlides.length === 0 && layoutMode !== 'view') {
