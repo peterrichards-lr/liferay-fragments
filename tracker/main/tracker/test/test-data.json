@@ -1,3 +1,75 @@
 {
-  "excludeFromGallery": true
+  "excludeFromGallery": true,
+  "pageLayout": {
+    "type": "Fragment",
+    "key": "tracker",
+    "children": [
+      {
+        "type": "Fragment",
+        "key": "tracker-step",
+        "fragmentConfig": {
+          "stepState": "complete"
+        },
+        "fragmentFields": [
+          {
+            "id": "01-step-text",
+            "value": {
+              "text": {
+                "value_i18n": {
+                  "en_US": "Ordered"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "Fragment",
+        "key": "tracker-step",
+        "fragmentConfig": {
+          "stepState": "active"
+        },
+        "fragmentFields": [
+          {
+            "id": "01-step-text",
+            "value": {
+              "text": {
+                "value_i18n": {
+                  "en_US": "Shipped"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "Fragment",
+        "key": "tracker-step",
+        "fragmentConfig": {
+          "stepState": "pending"
+        },
+        "fragmentFields": [
+          {
+            "id": "01-step-text",
+            "value": {
+              "text": {
+                "value_i18n": {
+                  "en_US": "Delivered"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "requiredSelectors": [
+      {
+        "selector": ".tracker-step",
+        "minCount": 3,
+        "description": "All three tracker steps render inside the tracker"
+      }
+    ]
+  }
 }
