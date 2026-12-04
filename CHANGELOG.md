@@ -80,8 +80,8 @@ page.
   mode 644, and Liferay (uid 1000) skips files it cannot write ("Unable to
   write …"). `test-runner.sh` now makes each staged file writable.
 - The docs gave `2026.q1.11-lts` as the fix for LPD-91054. Jira records the
-  fix in `2026.Q1.12` and `2026.Q3.0`. Auto-deploy on later 2026.Q1 updates
-  such as `2026.q1.15-lts` is not yet verified.
+  fix in `2026.Q1.12` and `2026.Q3.0`. Auto-deploy is verified on
+  `2026.q1.12-lts` and `2026.q1.15-lts`: hosted E2E runs on both pass.
 
 ### Deprecated
 
