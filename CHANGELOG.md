@@ -39,6 +39,11 @@ page.
 
 ### Fixed
 
+- The E2E collection seeder created the **Dynamic Collection Slider**'s
+  collection as dynamic (`type: 0`) while adding hand-picked items, which
+  only a manual collection (`type: 1`) accepts. No items were linked and the
+  slider's content-set request returned HTTP 400. The seeder now creates a
+  manual collection and logs any item it cannot add.
 - The four core **Aura** fragments were missing from their E2E test pages.
   The Aura collection carries `resources`, so it deploys to the Guest site,
   and Liferay silently drops a Guest fragment placed on a page in another
