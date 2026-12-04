@@ -36,5 +36,5 @@ jobs:
 
       - name: Build Fragment ZIPs
         # Deprecated fragments (deprecated/) are never built. The E2E suite is
-        # separate (e2e.yml) and is not part of this gate.
+        # separate (e2e-hosted.yml) and is not part of this gate.
         run: npm run build

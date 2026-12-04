@@ -59,7 +59,7 @@ When beginning any task, read the corresponding `SKILL.md` before taking action:
 ## Current Work State (Session Context)
 
 - **Platform Target**: Liferay DXP `2026.q1` (latest update). LPD-91054 (Global auto-deploy silently dropped fragment sets) is fixed in `2026.Q1.12` and `2026.Q3.0`. Hosted E2E runs pass on both `2026.q1.12-lts` and `2026.q1.15-lts` (114 of 114 tests, 2026-12-04). An earlier run on `2026.q1.15-lts` registered no collections, but the cause was file permissions in the runner (fixed in `test-runner.sh`), not Liferay. If collections appear under Global but not Guest or the test site, compare LPP-65105.
-- **E2E Runner**: CI E2E runs on GitHub-hosted runners with local LDM (`e2e-hosted.yml`). The EC2 nodes (`aws-1`, `aws-2`) are being retired; do not wake them or target them for new work. `e2e.yml` (EC2) remains for manual use only until retirement is complete.
+- **E2E Runner**: CI E2E runs on GitHub-hosted runners with local LDM (`e2e-hosted.yml`). The EC2 workflow (`e2e.yml`) and the remote-node (`--node`, SSH) support in `test-runner.sh` have been removed. Do not wake or target the EC2 nodes (`aws-1`, `aws-2`).
 - **E2E Scope**: The E2E suite tests curated core fragments only, as listed in [`core-fragments.json`](./core-fragments.json). It runs monthly and on demand. Fragments in [`deprecated/`](./deprecated/README.md) are never built, linted, tested or edited.
 - **Active Session Scratchpad**: Transient, in-flight work state is maintained in `.agent-state.md` (gitignored).
   - **On Start / Resume**: Read `.agent-state.md` for the active objective, in-flight sub-steps, and blocker notes.

@@ -1,8 +1,8 @@
 name: E2E Integration Tests (GitHub-hosted)
 
 # Runs the E2E suite on a GitHub-hosted runner, with LDM starting Liferay
-# locally in Docker. No AWS, EC2 or SSH is involved. This replaces the EC2-based
-# e2e.yml, which is kept (manual dispatch only) until EC2 is retired.
+# locally in Docker. No AWS, EC2 or SSH is involved. It replaced the EC2-based
+# e2e.yml, which has been removed.
 #
 # SECURITY: this workflow reads the DXP_LICENSE_XML secret. It must only run on
 # workflow_dispatch and schedule. Never add pull_request or pull_request_target
@@ -130,7 +130,7 @@ jobs:
           TEST_FILTER_INPUT: ${{ inputs.filter }}
           LIFERAY_TAG_INPUT: ${{ inputs.liferay_tag }}
         run: |
-          # No node target: LDM runs Liferay on this runner's Docker daemon.
+          # Keep LDM on this runner's Docker daemon, never a remote target.
           unset LDM_NODE_TARGET LDM_TARGET_NODE NODE_TARGET
           ARGS=()
           if [ -n "$TEST_FILTER_INPUT" ]; then
