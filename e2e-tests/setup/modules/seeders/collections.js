@@ -75,7 +75,10 @@ async function seedCollection(
       groupId: siteId,
       externalReferenceCode: erc,
       title: title,
-      type: 0, // 0 for manual
+      // AssetListEntryTypeConstants: 0 is DYNAMIC, 1 is MANUAL. Items are
+      // hand-picked below, so the collection must be manual. A dynamic one
+      // rejects the selections and content-set-elements returns HTTP 400.
+      type: 1,
       'serviceContext.addGuestPermissions': 'true',
     };
 
@@ -102,13 +105,22 @@ async function seedCollection(
                 assetListEntryId: newCollectionId,
                 assetEntryId: assetEntryId,
                 segmentsEntryId: 0,
-                'serviceContext.addGuestPermissions': 'true'
-              }
+                'serviceContext.addGuestPermissions': 'true',
+              },
             }
           );
-          if (addSelectionResp.ok()) i++;
+          const selectionBody = await addSelectionResp.text();
+          if (addSelectionResp.ok() && !selectionBody.includes('"exception"')) {
+            i++;
+          } else {
+            console.warn(
+              `       [WARN] Could not add asset entry ${assetEntryId} to ${title}: ${addSelectionResp.status()} - ${selectionBody.substring(0, 300)}`
+            );
+          }
         }
-        console.log(`       🟢 Successfully linked ${i} item(s) to collection ${title}.`);
+        console.log(
+          `       🟢 Successfully linked ${i} item(s) to collection ${title}.`
+        );
       }
     } else {
       console.warn(
