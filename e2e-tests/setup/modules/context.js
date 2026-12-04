@@ -24,6 +24,8 @@ class SetupContext {
     this.companyId = 0;
 
     this.dbFragmentKeyToERC = {};
+    this.fragmentKeyToGroupId = {};
+    this.guestSite = null;
     this.fragmentKeyToDir = {};
     this.assetMap = {};
     this.documentIdMap = {};

@@ -3,10 +3,10 @@ const path = require('path');
 const { globSync } = require('glob');
 const { resolveCollectionFolder } = require('./collection-path');
 
-// The Guest site's groupId, or 0 when it cannot be resolved. Its groupKey is
-// the literal "Guest" on every instance.
-async function resolveGuestGroupId(ctx, apiContext) {
-  if (!ctx.companyId) return 0;
+// The Guest site ({ id, friendlyURL, externalReferenceCode }), or null when it
+// cannot be resolved. Its groupKey is the literal "Guest" on every instance.
+async function resolveGuestSite(ctx, apiContext) {
+  if (!ctx.companyId) return null;
   try {
     const resp = await apiContext.post(
       `/api/jsonws/group/get-group?p_auth=${ctx.pAuthToken}`,
@@ -14,12 +14,18 @@ async function resolveGuestGroupId(ctx, apiContext) {
     );
     if (resp.ok()) {
       const group = await resp.json();
-      return Number(group && group.groupId) || 0;
+      const id = Number(group && group.groupId) || 0;
+      if (!id) return null;
+      return {
+        id,
+        friendlyURL: group.friendlyURL || '/guest',
+        externalReferenceCode: group.externalReferenceCode || '',
+      };
     }
   } catch (e) {
     console.warn(`  -> Could not resolve the Guest site: ${e.message}`);
   }
-  return 0;
+  return null;
 }
 
 async function provisionSite(ctx, apiContext) {
@@ -159,7 +165,8 @@ async function provisionSite(ctx, apiContext) {
     // scopes collections that carry `resources`; and the test site. Query all
     // three and count each, so a run shows where anything landed (LPD-91054
     // dropped Global deploys while Guest deploys still worked).
-    const guestGroupId = await resolveGuestGroupId(ctx, apiContext);
+    ctx.guestSite = await resolveGuestSite(ctx, apiContext);
+    const guestGroupId = ctx.guestSite ? ctx.guestSite.id : 0;
     const deployGroups = [
       { label: 'company (Global)', id: ctx.companyGroupId },
       { label: 'Guest site', id: guestGroupId },
@@ -339,6 +346,11 @@ async function provisionSite(ctx, apiContext) {
             registeredKeys.push(entry.fragmentEntryKey);
             ctx.dbFragmentKeyToERC[entry.fragmentEntryKey] =
               entry.externalReferenceCode;
+            // Where the collection registered. Fragments in a site (Guest,
+            // for collections with resources) are only usable on that site's
+            // pages, so the page seeder creates their test pages there.
+            ctx.fragmentKeyToGroupId[entry.fragmentEntryKey] =
+              Number(collection.groupId) || 0;
           }
         }
       }

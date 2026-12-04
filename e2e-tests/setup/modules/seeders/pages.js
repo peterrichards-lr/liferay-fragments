@@ -547,6 +547,30 @@ async function seed(ctx, apiContext) {
     } catch (e) {}
   }
 
+  // Collections that carry `resources` deploy to the Guest site, not Global
+  // (see create-fragment-zips.sh). Their fragments cannot be placed on the
+  // test site's pages (Liferay silently drops them), so those test pages are
+  // created in Guest. Fetch Guest's layouts once for duplicate cleanup.
+  const guestSite =
+    ctx.guestSite && ctx.guestSite.id && ctx.guestSite.id !== siteId
+      ? ctx.guestSite
+      : null;
+  let guestExistingLayouts = [];
+  if (
+    guestSite &&
+    Object.values(ctx.fragmentKeyToGroupId || {}).includes(guestSite.id)
+  ) {
+    try {
+      const guestLayoutsResp = await apiContext.post(
+        `/api/jsonws/layout/get-layouts?p_auth=${ctx.pAuthToken}`,
+        { form: { groupId: guestSite.id, privateLayout: false } }
+      );
+      if (guestLayoutsResp.ok()) {
+        guestExistingLayouts = await guestLayoutsResp.json();
+      }
+    } catch (e) {}
+  }
+
   for (const file of fragmentFiles) {
     const fragmentData = JSON.parse(fs.readFileSync(file, 'utf8'));
     const fragmentName = fragmentData.name;
@@ -717,6 +741,20 @@ async function seed(ctx, apiContext) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
     let friendlyUrl = `/test-${sanitizedCollection}-${sanitizedKey}`;
+
+    const inGuest =
+      !!guestSite &&
+      (ctx.fragmentKeyToGroupId || {})[fragmentKey] === guestSite.id;
+    const pageSiteId = inGuest ? guestSite.id : siteId;
+    const pageSiteERC = inGuest ? guestSite.externalReferenceCode : siteERC;
+    const pageSitePath = inGuest
+      ? `/web${guestSite.friendlyURL}`
+      : '/web/fragments-e2e-test-site';
+    if (inGuest) {
+      console.log(
+        `     [INFO] ${fragmentKey} is registered in the Guest site; creating its test page there.`
+      );
+    }
 
     console.log(
       `  -> Creating page for ${fragmentName} (${fragmentKey}) in ${collectionName}...`
@@ -1093,13 +1131,15 @@ async function seed(ctx, apiContext) {
     let pageUuid = null;
     const maxAttempts = 5;
 
-    let localExistingLayouts = [...existingLayouts];
+    let localExistingLayouts = [
+      ...(inGuest ? guestExistingLayouts : existingLayouts),
+    ];
 
     while (attempts < maxAttempts && !success) {
       attempts++;
       try {
         const createResp = await apiContext.post(
-          `/o/headless-delivery/v1.0/sites/${siteId}/site-pages`,
+          `/o/headless-delivery/v1.0/sites/${pageSiteId}/site-pages`,
           {
             data: payload,
             timeout: 30000,
@@ -1118,8 +1158,9 @@ async function seed(ctx, apiContext) {
 
           // Hide from nav
           try {
+            if (!pageSiteERC) throw new Error('No site ERC');
             await apiContext.patch(
-              `/o/headless-admin-site/v1.0/sites/${siteERC}/site-pages/${pageUuid}`,
+              `/o/headless-admin-site/v1.0/sites/${pageSiteERC}/site-pages/${pageUuid}`,
               {
                 data: {
                   pageSettings: {
@@ -1201,10 +1242,10 @@ async function seed(ctx, apiContext) {
       collectionName: collectionName,
       collectionFolder: collectionFolder,
       fragmentName: fragmentName,
-      url: `/web/fragments-e2e-test-site${friendlyUrl}`,
+      url: `${pageSitePath}${friendlyUrl}`,
       id: pageId,
       uuid: pageUuid,
-      siteERC: siteERC,
+      siteERC: pageSiteERC,
       excludeFromGallery:
         isDeprecatedFlag || (testData ? !!testData.excludeFromGallery : false),
       // Per-fragment custom verification criteria (requiredSelectors / forbiddenSelectors).

@@ -60,6 +60,10 @@ The automated testing process follows these steps when
      lines extracted. The global setup counts collections in the company
      (Global) group, the Guest site and the test site, and stops the run if
      none are registered, instead of failing every test.
+   - **Guest-scoped collections**: a collection with `resources` deploys to
+     the Guest site (see `create-fragment-zips.sh`), and its fragments cannot
+     be placed on the test site's pages. The setup creates those test pages
+     in the Guest site instead, and the teardown deletes them.
 6. **Responsive UI Testing:** Playwright runs the `fragments.spec.js` suite
    across three viewports.
    - **Hardened Assertions**: Tests no longer just check for a container; they

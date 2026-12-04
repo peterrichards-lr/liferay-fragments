@@ -36,6 +36,33 @@ async function globalTeardown(config) {
     ignoreHTTPSErrors: true,
   });
 
+  // Pages for Guest-scoped collections live outside the E2E site, so deleting
+  // the site does not remove them. Delete each one by its site and page ERC
+  // (a page's ERC defaults to its UUID).
+  try {
+    const pages = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+    const outsidePages = pages.filter(
+      (p) => p.uuid && p.siteERC && p.siteERC !== 'FRAGMENTS_E2E_TEST_SITE'
+    );
+    for (const p of outsidePages) {
+      const resp = await apiContext.delete(
+        `/o/headless-admin-site/v1.0/sites/${p.siteERC}/site-pages/${p.uuid}`
+      );
+      if (!resp.ok()) {
+        console.warn(
+          `  -> [WARN] Failed to delete test page ${p.url}: ${resp.status()}`
+        );
+      }
+    }
+    if (outsidePages.length > 0) {
+      console.log(
+        `  -> Deleted ${outsidePages.length} test page(s) outside the E2E site.`
+      );
+    }
+  } catch (e) {
+    console.warn('  -> [WARN] Could not clean up Guest test pages:', e.message);
+  }
+
   // Delete the dedicated E2E site to clean up all pages, layouts, and site scoped data
   try {
     console.log('Deleting dedicated E2E Site: FRAGMENTS_E2E_TEST_SITE...');
