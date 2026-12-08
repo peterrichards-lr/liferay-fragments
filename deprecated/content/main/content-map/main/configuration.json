@@ -15,16 +15,16 @@
       "fields": [
         {
           "defaultValue": true,
+          "description": "lfr.content.auto-fit-bounds-description",
           "label": "lfr.content.auto-fit-bounds",
-          "description": "lfr.content.auto-fit-bounds",
           "name": "autoFitBounds",
           "type": "checkbox"
         },
         {
           "dataType": "string",
           "defaultValue": "20",
+          "description": "lfr.content.map-center-latitude-description",
           "label": "lfr.content.map-center-latitude",
-          "description": "lfr.content.map-center-latitude",
           "name": "mapCenterLat",
           "type": "text",
           "typeOptions": {
@@ -39,8 +39,8 @@
         {
           "dataType": "string",
           "defaultValue": "0",
+          "description": "lfr.content.map-center-longitude-description",
           "label": "lfr.content.map-center-longitude",
-          "description": "lfr.content.map-center-longitude",
           "name": "mapCenterLong",
           "type": "text",
           "typeOptions": {
@@ -55,8 +55,8 @@
         {
           "dataType": "string",
           "defaultValue": "2",
+          "description": "lfr.content.map-zoom-description",
           "label": "lfr.content.map-zoom",
-          "description": "lfr.content.map-zoom",
           "name": "mapZoom",
           "type": "text",
           "typeOptions": {
@@ -75,8 +75,8 @@
       "fields": [
         {
           "defaultValue": "osm",
+          "description": "lfr.content.map-provider-description",
           "label": "lfr.content.map-provider",
-          "description": "lfr.content.map-provider",
           "name": "mapProvider",
           "type": "select",
           "typeOptions": {
@@ -93,8 +93,8 @@
           }
         },
         {
+          "description": "lfr.content.api-key-description",
           "label": "lfr.content.api-key",
-          "description": "lfr.content.api-key",
           "name": "googleApiKey",
           "type": "text",
           "typeOptions": {
@@ -127,47 +127,6 @@
     {
       "fields": [
         {
-          "defaultValue": false,
-          "label": "lfr.content.use-custom-markers",
-          "description": "lfr.content.use-custom-markers",
-          "name": "useCustomMarkers",
-          "type": "checkbox"
-        },
-        {
-          "description": "lfr.content.vocabulary-id-description",
-          "label": "lfr.content.vocabulary-id",
-          "name": "vocabularyId",
-          "type": "text",
-          "typeOptions": {
-            "dependency": {
-              "useCustomMarkers": {
-                "type": "equal",
-                "value": "true"
-              }
-            }
-          }
-        },
-        {
-          "defaultValue": true,
-          "description": "lfr.content.marker-fallback-description",
-          "label": "lfr.content.marker-fallback",
-          "name": "markerFallback",
-          "type": "checkbox",
-          "typeOptions": {
-            "dependency": {
-              "useCustomMarkers": {
-                "type": "equal",
-                "value": "true"
-              }
-            }
-          }
-        }
-      ],
-      "label": "lfr.content.custom-markers"
-    },
-    {
-      "fields": [
-        {
           "defaultValue": "click",
           "description": "lfr.content.info-window-trigger-description",
           "label": "lfr.content.info-window-trigger",
@@ -196,40 +155,12 @@
           "description": "lfr.content.info-window-close-delay-description",
           "label": "lfr.content.info-window-close-delay",
           "name": "infoWindowCloseDelay",
-          "type": "text"
-        },
-        {
-          "defaultValue": false,
-          "label": "lfr.content.use-custom-info-template",
-          "description": "lfr.content.use-custom-info-template",
-          "name": "useCustomInfoTemplate",
-          "type": "checkbox"
-        },
-        {
-          "description": "lfr.content.info-template-id-description",
-          "label": "lfr.content.info-template-id",
-          "name": "contentTemplateId",
           "type": "text",
           "typeOptions": {
             "dependency": {
-              "useCustomInfoTemplate": {
+              "infoWindowTrigger": {
                 "type": "equal",
-                "value": "true"
-              }
-            }
-          }
-        },
-        {
-          "defaultValue": true,
-          "description": "lfr.content.template-fallback-description",
-          "label": "lfr.content.template-fallback",
-          "name": "templateFallback",
-          "type": "checkbox",
-          "typeOptions": {
-            "dependency": {
-              "useCustomInfoTemplate": {
-                "type": "equal",
-                "value": "true"
+                "value": "hover"
               }
             }
           }
@@ -263,10 +194,18 @@
         },
         {
           "defaultValue": false,
+          "description": "lfr.content.use-custom-display-page-description",
           "label": "lfr.content.use-custom-display-page",
-          "description": "lfr.content.use-custom-display-page",
           "name": "useCustomDisplayPage",
-          "type": "checkbox"
+          "type": "checkbox",
+          "typeOptions": {
+            "dependency": {
+              "navigateOnClick": {
+                "type": "equal",
+                "value": "true"
+              }
+            }
+          }
         },
         {
           "description": "lfr.content.display-page-url-description",
@@ -275,6 +214,10 @@
           "type": "text",
           "typeOptions": {
             "dependency": {
+              "navigateOnClick": {
+                "type": "equal",
+                "value": "true"
+              },
               "useCustomDisplayPage": {
                 "type": "equal",
                 "value": "true"
@@ -289,16 +232,9 @@
       "fields": [
         {
           "defaultValue": false,
+          "description": "lfr.content.debug-enabled-description",
           "label": "lfr.content.debug-enabled",
-          "description": "lfr.content.debug-enabled",
           "name": "enableDebug",
-          "type": "checkbox"
-        },
-        {
-          "defaultValue": false,
-          "description": "lfr.content.debug-in-error-handler-description",
-          "label": "lfr.content.debug-in-error-handler",
-          "name": "debugInErrorHandler",
           "type": "checkbox"
         }
       ],

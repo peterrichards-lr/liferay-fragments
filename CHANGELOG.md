@@ -47,6 +47,15 @@ page.
 
 ### Fixed
 
+- The deprecated **Content Map** fragment declared options that did nothing:
+  Fit Map to Markers, Google Map ID, the info window trigger and close delay,
+  navigation, open in new tab, the custom display page and debug mode. They
+  now work on both OpenStreetMap and Google Maps. Custom category markers,
+  web content info templates and the error-handler debug switch are removed.
+  Google Maps now uses advanced markers and a URL-encoded key, Leaflet and
+  Google load once per page, and each setting appears only when it has an
+  effect. Titles and descriptions always render as text.
+
 - The E2E collection seeder created the **Dynamic Collection Slider**'s
   collection as dynamic (`type: 0`) while adding hand-picked items, which
   only a manual collection (`type: 1`) accepts. No items were linked and the

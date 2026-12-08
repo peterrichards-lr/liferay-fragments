@@ -2,10 +2,39 @@
   position: relative;
 }
 
-.content-map span {
+.content-map .content-map-canvas {
+  position: relative;
+}
+
+.content-map .lfr-map {
+  height: 400px;
+  width: 100%;
+}
+
+.content-map .content-map-loading {
+  left: 50%;
   margin: 0;
   position: absolute;
   top: 50%;
-  left: 50%;
   transform: translate(-50%, -50%);
+  z-index: 1000;
+}
+
+.content-map .content-map-notice small {
+  display: block;
+  margin-top: 0.25rem;
+  word-break: break-word;
+}
+
+.content-map .content-map-flash {
+  filter: brightness(1.5);
+  transition: filter 0.2s ease;
+}
+
+.content-map-info {
+  max-width: 260px;
+}
+
+.content-map-info p {
+  margin: 0.25rem 0 0;
 }
