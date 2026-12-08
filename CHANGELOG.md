@@ -44,6 +44,10 @@ page.
   sleep). E2E runs only on GitHub-hosted runners with local LDM
   (`e2e-hosted.yml`), which passed all 114 tests on `2026.q1.12-lts` and
   `2026.q1.15-lts`.
+- The node power manager (`node-power-manager.yml`, `scripts/node_power.sh`,
+  `scripts/manage_target_nodes.py` and `.node-power-config.json`). It woke
+  and slept the EC2 E2E nodes, which this repository no longer uses. The
+  nodes themselves are unchanged.
 
 ### Fixed
 
