@@ -39,7 +39,7 @@
     "glob": "^13.0.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
-    "prettier": "^3.9.8"
+    "@playwright/test": "^1.65.2",
+    "prettier": "^3.10.2"
   }
 }
